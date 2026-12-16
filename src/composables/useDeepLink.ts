@@ -10,6 +10,7 @@ export interface DeepLinkOptions {
   query: () => Record<string, unknown>
   /** 播放器的当前步 */
   step: Ref<number>
+  readStep?: () => number
   goto: (n: number) => void
   setTheme: (theme: ThemeName) => void
   replaceQuery: (query: Record<string, string>) => void
@@ -38,11 +39,13 @@ function toStringQuery(query: Record<string, unknown>): Record<string, string> {
 export function useDeepLink(options: DeepLinkOptions) {
   // 换场景时重新读一遍深链参数。
   // 这个 watch 必须注册在 usePlayer 之后：它先归零，我们再改回深链要求的步数。
-  watch(options.sceneId, () => {
+  watch([options.sceneId, options.query], ([id], [previous]) => {
     const { step, theme } = parseShareQuery(options.query())
     if (theme)
       options.setTheme(theme)
-    options.goto(step)
+    const target = options.readStep?.() ?? step
+    if (id !== previous || target !== options.step.value)
+      options.goto(target)
   })
 
   // 步进写回地址栏，这样任何时刻复制地址都能还原当前画面。
@@ -50,5 +53,5 @@ export function useDeepLink(options: DeepLinkOptions) {
   // 写回的是最终值，不会把中间的 0 留在地址栏里。
   watch(options.step, (step) => {
     options.replaceQuery({ ...toStringQuery(options.query()), step: String(step) })
-  })
+  }, { flush: 'post' })
 }

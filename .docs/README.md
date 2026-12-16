@@ -1,26 +1,24 @@
-# .docs 索引
+# 项目文档索引
 
-叙述性内容都放在这里：架构综述、决策与选型、进度、走查报告、历史归档。
-约束性内容（现役禁令、隐式契约、踩过的坑）留在根目录的 [`CLAUDE.md`](../CLAUDE.md)，每轮常驻。
+从[接续入口](codex-context/README.md)启动项目并定位示例，再看[当前进度](progress.md)。开发约束和提交规则集中在根目录 [AGENTS.md](../AGENTS.md)。
 
-判据是时态：**写不成「现在要/不要做什么」的句子，就该放在这里。**
+| 要处理的事 | 先看哪里 | 需要核对什么 |
+|---|---|---|
+| 接续原型链自由实验 | [已确认规格](specs/2026-12-16-prototype-workbench.md)、[七批实施计划](plans/2026-12-16-prototype-workbench.md)、[独立预研](reviews/2026-12-16-prototype-lab.md) | 看[七批验收](reviews/2026-12-16-prototype-workbench.md)，核对生成数据、隔离、回放、旧链接和待验边界 |
+| 复查工作台 UI | [20 项走查](reviews/2026-12-16-ui-audit.md)、[修复计划](plans/2026-12-16-ui-audit-fixes.md)、[逐项复验](reviews/2026-12-16-ui-audit-fixes.md) | 核对小屏阅读、搜索定位、回放与真机待验范围 |
+| 验收 H 版细节 | [优化计划](plans/2026-12-16-h-polish.md)、[走查与复验](reviews/2026-12-16-h-polish.md) | 课程连线、视口恢复、键盘与 PNG |
+| 接续 H 版工作台 | [定稿](specs/2026-12-16-h.md)、[五批计划](plans/2026-12-16-h.md)、[本地验收](reviews/2026-12-16-h.md) | 核对三种演示、课程目录、播放与待验项 |
+| 理解场景、播放器和画布 | [架构综述](architecture.md) | 确认步骤重放、查找路径和图形坐标各由哪层负责 |
+| 调整教学内容或产品范围 | [决策记录](decisions.md) | 区分预设课程、八例、自由实验和仍未立项的练习，保留博客分享与导图场景 |
+| 调整布局、边标签或浮层 | [一期走查](reviews/2026-09-11-一期走查.md) | 先看标签遮挡节点与标签相互重叠的取舍，避免只优化单项指标 |
+| 验证画布效果 | [观测手段先自证可信](reviews/2026-09-11-一期走查.md#观测手段先自证可信) | 排除后台标签页暂停动画、截图过时或深链未还原造成的误判 |
+| 追溯最初的设计和实现 | [原始设计](archive/2026-09-10-prototype-chain-visualizer-design.md)、[核心与画布](archive/2026-09-10-prototype-chain-visualizer-core.md)、[场景内容](archive/2026-09-11-prototype-chain-scenes.md) | 归档保留当时的排期和路径，实施前按现有代码核实 |
 
-| 文档 | 什么时候读 |
-|---|---|
-| [`architecture.md`](architecture.md) | 动 `src/core/` 的接口、加新的图操作、或想知道某个目录归谁管时 |
-| [`decisions.md`](decisions.md) | 想推翻某个既定做法之前（主题数量、不做 GIF、导出走 paper…），以及二/三期立项时 |
-| [`progress.md`](progress.md) | 接手一个新会话、想知道「现在到哪了、还欠什么」时 |
-| [`reviews/`](reviews/) | 改画布几何（布局行高、边标签位置、浮层让位）之前，以及做浏览器验证之前 |
-| [`archive/`](archive/) | 只在综述答不上来、需要翻当时的逐任务细节时 |
+## 协作目录
 
-## 新产物往哪写
-
-superpowers 技能默认把 spec 与实现计划写到 `docs/superpowers/specs|plans/`。
-**本项目不用那个路径**：新的 spec 写 `.docs/specs/`，新的实现计划写 `.docs/plans/`，
-走查报告写 `.docs/reviews/`。根目录不要再出现 `docs/`。
-
-## 关于 archive/
-
-三份原文按「归档」处理，不做修订，因此其中引用的 `docs/superpowers/...` 路径是迁移前的旧路径，
-现已全部位于 `.docs/archive/` 与 `.docs/reviews/`。它们记录的是当时的排期、逐任务步骤与验收清单，
-其中仍然有效的结论已经提炼进上面三份综述。
+| 目录 | 内容 | 示例 |
+|---|---|---|
+| [specs/](specs/) | 目标、范围、已确认的设计和验收条件 | [项目接续与协作目录](specs/2026-12-15-project-context.md) |
+| [plans/](plans/) | 实施顺序、改动位置和验证方式 | [协作目录初始化计划](plans/2026-12-15-project-context.md) |
+| [reviews/](reviews/) | 走查环境、证据、结论和遗留问题 | [一期画布走查](reviews/2026-09-11-一期走查.md) |
+| [archive/](archive/) | 一期原始材料，保留文中的历史路径 | [初版产品设计](archive/2026-09-10-prototype-chain-visualizer-design.md) |

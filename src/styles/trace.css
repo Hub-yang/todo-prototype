@@ -1,0 +1,268 @@
+.observed select,
+.observed input {
+  color: var(--text);
+  background: var(--node-surface);
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+  min-width: 0;
+  padding: 6px;
+  font-size: 13px;
+}
+.observed .stage {
+  grid-template-rows: 52px 46px 28px minmax(0, 1fr) 52px;
+}
+.observed aside {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.observed .deck {
+  flex: none;
+  min-height: 0;
+  overflow: visible;
+}
+.observed [data-line][role] {
+  cursor: pointer;
+}
+.observed [data-line][role]:hover {
+  background: var(--soft);
+}
+.lookup {
+  padding: 14px 18px;
+  border-top: 1px solid var(--stroke);
+  margin-top: 12px;
+}
+.lookup h3,
+.lookup button,
+.queries,
+.queries > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.lookup h3 {
+  font-weight: 650;
+  padding-bottom: 12px;
+}
+.lookup i,
+.lookup p,
+.lookup .visited b,
+.queries [data-probe],
+.observed .status {
+  color: var(--tone);
+}
+.lookup small {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 11px;
+}
+.lookup button {
+  width: 100%;
+  height: 42px;
+  justify-content: start;
+  font-size: 13px;
+  color: var(--dim);
+}
+.lookup code,
+.bar code,
+.case-entry,
+.queries button {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.lookup .visited {
+  color: var(--text);
+}
+.lookup b {
+  background: var(--soft);
+  padding: 4px;
+  border-radius: 7px;
+}
+.lookup p {
+  margin: 10px 0;
+  font: 13px/1.7 var(--mono);
+  overflow-wrap: anywhere;
+}
+.lookup details {
+  color: var(--dim);
+  font-size: 12px;
+  cursor: pointer;
+}
+.queries {
+  padding: 0 15px;
+  justify-content: space-between;
+  min-width: 0;
+}
+.queries > div {
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.queries button {
+  flex: none;
+  border: 1px solid var(--stroke);
+  font: 13px var(--mono);
+  padding: 0 13px;
+  max-width: 230px;
+  color: var(--dim);
+}
+.queries button[aria-pressed='true'],
+.queries [data-probe] {
+  background: var(--soft);
+  border-color: var(--wire);
+  color: var(--tone);
+}
+.queries [data-probe] {
+  font: 600 13px var(--face);
+}
+.observed .bar [data-do='search'] {
+  margin-left: auto !important;
+}
+.observed .px-graph {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+.observed .status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 16px;
+  font: 12px var(--mono);
+  white-space: nowrap;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.observed .status .notice { color: var(--edge-constructor); }
+.path-step { display: flex; }
+.path-step button { min-width: 0; padding-inline: 6px; }
+.path-step .path-origin { width: auto; flex: none; font-size: 11px; color: var(--tone); }
+.queries > div {
+  position: relative;
+  flex: 1;
+  padding-inline: 6px;
+  mask-image: linear-gradient(to right, transparent, var(--text) 6px, var(--text) calc(100% - 6px), transparent);
+}
+.queries [data-query] { max-width: 100%; }
+.queries [data-custom]:first-child { max-width: calc(100% - 104px); }
+.queries [data-custom] { max-width: 46%; }
+.queries [data-custom] code { overflow: hidden; text-overflow: ellipsis; }
+@media (max-height: 460px) {
+  .observed .stage:not(.empty) .status { grid-area: 4 / 1; margin-right: 150px; padding: 0 7px; }
+  .observed .stage:not(.empty) .graphfoot { grid-area: 4 / 1; justify-self: end; }
+  .observed .stage:has(.segments) .status { margin-right: 312px; }
+}
+.observed .case-entry {
+  flex-direction: column;
+  align-items: start;
+  height: auto;
+  gap: 2px;
+}
+.observed .case-entry small {
+  color: var(--dim);
+}
+.observed .query-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.observed dialog.drawer {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--panel);
+  padding: 14px;
+}
+.observed .close-code {
+  align-self: end;
+}
+@container (max-width:710px) {
+  .observed .stage {
+    grid-template-rows: 44px 44px 26px minmax(0, 1fr) 43px;
+  }
+  .observed .bar,
+  .observed .queries {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .observed .queries button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .observed .bar select {
+    max-width: 24%;
+  }
+}
+.observed [data-fork],.observed .empty-lab button{border:1px solid var(--wire);background:var(--soft);color:var(--tone);margin:4px 14px;font-size:13px;min-height:38px}
+.empty-lab{padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;height:100%;overflow:auto;overflow-wrap:anywhere;text-align:center}
+.empty-lab strong{font-size:17px}
+.empty-lab p{color:var(--dim);margin:12px auto;max-width:24em}
+.observed dialog.drawer{background:var(--panel);color:var(--text);flex-direction:column;margin:0;width:min(100%,460px);max-width:100%;max-height:100dvh;height:100dvh;overflow:auto;padding-block:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
+.observed dialog.drawer::backdrop{background:color-mix(in srgb,var(--shade) 70%,transparent)}
+.observed .close-code{min-height:44px;width:44px}
+.observed .bar .view-mode{font-size:12px;flex:none;white-space:nowrap;color:var(--tone)}
+.observed .view-mode small{color:var(--dim)}
+.px-screen.observed:not(.wide-map,.course) .legend span:not(:first-child){display:flex}
+.segments{display:flex;font-size:12px}
+.observed .bar [data-do=choose]{min-width:0}
+@container(max-width:710px){
+.observed .bar button,.observed .queries button,.observed dialog.drawer button{min-height:40px}
+.observed .stage .bar button{padding-inline:5px}
+.observed .legend{display:grid;gap:0;font-size:9px;line-height:1.28}
+.observed .bar [data-do=choose] code{font-size:12px}
+.observed .bar .view-mode{gap:2px}
+.observed .queries{padding:0 5px}
+.observed .experiment textarea{font-size:16px}
+}
+@media(max-height:460px){
+.observed .legend{display:none}
+
+}
+.px-screen.observed .stage{grid-template-columns:minmax(0,1fr)}
+.observed .bar,.observed .queries,.observed .graphfoot{min-width:0}
+.observed .bar [data-do=choose]{flex-shrink:1}
+.observed .lookup small{white-space:nowrap}
+.observed .snippet>div{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;padding-left:27px;text-indent:-24px}
+.observed .snippet>div:before{text-indent:0}
+.observed .snippet{font-size:clamp(11.5px,1.05cqw,14px)}
+@container(max-width:710px){
+.px-screen.observed aside{display:none}
+.observed .bar button,.observed .queries button{height:42px}
+.px-screen.observed .queries button[data-probe]{max-width:92px;padding-inline:5px}
+.observed .bar [data-do=choose]{padding-inline:4px;gap:2px}
+.observed .view-mode small{font-size:10px}
+}
+@media(max-height:460px){
+.px-screen.observed .stage{grid-template-rows:40px 42px minmax(0,1fr) 40px}
+.observed .px-zoom{height:36px}
+}
+
+.observed .stage.empty { grid-template-rows: auto minmax(0, 1fr); }
+.observed .stage.empty .bar { min-height: 44px; }
+.observed .stage.empty [data-do=focus] { margin-left: auto; }
+.observed .query-form > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.observed .query-form button { height: auto; white-space: normal; }
+.observed .segments button { white-space: nowrap; padding-inline: 7px; }
+@container (max-width: 475px) {
+  .observed .graphfoot:has(.segments) .legend { display: none; }
+  .observed .segments button { min-height: 42px; min-width: 44px; }
+}
+@media (max-height: 460px) {
+  .observed .empty-lab { padding-block: 4px; }
+  .observed .empty-lab p { margin: 4px; }
+}
+.observed .bar [data-do=search] { width: auto; flex: none; gap: 3px; }
+.observed .bar select { flex: none; }
+.observed .bar .hidden-count { color: var(--dim); font-size: 11px; }
+.observed .status > span { display: inline-flex; align-items: center; gap: 4px; }
+.observed .status button { padding: 0 5px; min-height: 24px; }
+.segments { align-items: center; }
+.segments span { font: 11px var(--mono); color: var(--dim); white-space: nowrap; }
+@container (max-width: 370px) {
+  .observed .segments button { min-width: 39px; padding-inline: 5px; }
+  .observed .graphfoot:has(.segments) .px-zoom button { min-width: 32px; }
+}

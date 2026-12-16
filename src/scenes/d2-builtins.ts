@@ -1,7 +1,7 @@
 import type { ProtoNode, Scene } from '~/core'
 
 /** 内置构造函数与它挂在原型上的代表方法 */
-const BUILTINS: Array<{ name: string, methods: string[] }> = [
+export const BUILTINS: Array<{ name: string, methods: string[] }> = [
   { name: 'Array', methods: ['map', 'filter', 'push'] },
   { name: 'String', methods: ['slice', 'toUpperCase'] },
   { name: 'Date', methods: ['getTime', 'toISOString'] },
@@ -83,7 +83,7 @@ export const d2Builtins: Scene = {
   steps: [
     {
       title: '每个内置类型都有自己的一格原型',
-      narration: 'Array、String、Date、RegExp、Error、Map、Set……每一个都是构造函数，每一个都带着自己的 prototype 对象，方法就挂在那上面。节点默认是折叠的，点标题行可以展开看属性。',
+      narration: 'Array、String、Date、RegExp、Error、Map、Set……每一个都是构造函数，每一个都带着自己的 prototype 对象，方法就挂在那上面。点击节点，在底栏查看它的属性。',
       codeRange: [1, 3],
       patch: [],
       focus: { nodes: BUILTINS.map(b => `${b.name}.prototype`), edges: [] },

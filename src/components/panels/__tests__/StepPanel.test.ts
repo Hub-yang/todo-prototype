@@ -62,3 +62,12 @@ describe('stepPanel', () => {
     expect(w.text()).not.toContain('←')
   })
 })
+
+it('多语句末步可定位，计数与圆点分开', async () => {
+  const w = mountPanel({ step: 8, total: 8, timeline: true, demo: true })
+  expect(w.get('output').text()).toBe('9/9')
+  await w.setProps({ step: 999, total: 999 })
+  expect(w.get('output').text()).toBe('1000/1000')
+  await w.get('input').setValue('2')
+  expect(w.emitted('jump')).toEqual([[2]])
+})

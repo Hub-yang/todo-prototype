@@ -12,6 +12,9 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     CodePanel: typeof import('./components/panels/CodePanel.vue')['default']
+    CourseList: typeof import('./components/CourseList.vue')['default']
+    ExampleWorkbench: typeof import('./components/ExampleWorkbench.vue')['default']
+    ExperimentEditor: typeof import('./components/panels/ExperimentEditor.vue')['default']
     ExportButton: typeof import('./components/ExportButton.vue')['default']
     NodeSearch: typeof import('./components/canvas/NodeSearch.vue')['default']
     ProtoCanvas: typeof import('./components/canvas/ProtoCanvas.vue')['default']
@@ -19,6 +22,16 @@ declare module 'vue' {
     ProtoNode: typeof import('./components/canvas/ProtoNode.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SharePanel: typeof import('./components/SharePanel.vue')['default']
+    StarField: typeof import('./components/canvas/StarField.vue')['default']
     StepPanel: typeof import('./components/panels/StepPanel.vue')['default']
+    StudioCard: typeof import('./components/canvas/StudioCard.vue')['default']
+    StudioDialog: typeof import('./components/StudioDialog.vue')['default']
+    ThemeToggle: typeof import('./components/ThemeToggle.vue')['default']
+    TraceBoard: typeof import('./components/TraceBoard.vue')['default']
+    TraceCard: typeof import('./components/canvas/TraceCard.vue')['default']
+    TracePanel: typeof import('./components/panels/TracePanel.vue')['default']
+    Workbench: typeof import('./components/Workbench.vue')['default']
+    WorkbenchNav: typeof import('./components/WorkbenchNav.vue')['default']
   }
 }

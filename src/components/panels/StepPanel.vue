@@ -1,188 +1,118 @@
 <script setup lang="ts">
 import type { Step } from '~/core'
-import { ref } from 'vue'
+import { useElementSize, useResizeObserver } from '@vueuse/core'
+import { computed, ref, watch } from 'vue'
 
-defineProps<{
+const props = defineProps<{
+  timeline?: boolean
   step: number
   total: number
   current: Step | null
   playing: boolean
+  moving?: boolean
+  loop?: boolean
+  rate?: number
+  demo?: boolean
 }>()
-
 const emit = defineEmits<{
   next: []
   prev: []
   togglePlay: []
+  jump: [index: number]
+  cycle: []
+  explain: []
+  speed: []
 }>()
-
-const collapsed = ref(false)
+const folded = ref(false)
+const info = ref<HTMLElement>()
+const more = ref(false)
+function measureText() {
+  const box = info.value
+  if (!box || folded.value || !box.clientHeight)
+    return
+  const text = box.querySelector('span')
+  more.value = box.scrollHeight > box.clientHeight + 1 || (!!text && text.scrollHeight > text.clientHeight + 1)
+}
+// 按外框观察，避免全文按钮改变内边距时重复触发测量。
+useResizeObserver(info, measureText, { box: 'border-box' })
+watch(() => props.current?.narration, () => (more.value = false))
+watch([() => props.current?.narration, folded], measureText, { flush: 'post' })
+const track = ref<HTMLElement>()
+const { width } = useElementSize(track)
+const compact = computed(() => (props.total + 1) * 24 > (width.value || 172))
+const label = computed(() => {
+  if (props.playing)
+    return '暂停'
+  if (props.timeline)
+    return props.step === props.total ? '重新播放' : '播放步骤'
+  if (props.step === props.total && !props.moving)
+    return props.total === 0 ? '重新查找' : '重播流向'
+  return props.step || props.moving ? '继续查找' : '播放'
+})
 </script>
 
 <template>
-  <div class="panel" :data-collapsed="String(collapsed)">
-    <button
-      class="collapse"
-      data-collapse
-      :aria-label="collapsed ? '展开讲解' : '折叠讲解'"
-      :title="collapsed ? '展开讲解' : '折叠讲解'"
-      @click="collapsed = !collapsed"
-    >
-      <template v-if="collapsed">
-        讲解
-      </template>
-      <span :class="collapsed ? 'i-ph-caret-up-bold' : 'i-ph-caret-down-bold'" />
+  <div :key="step" ref="info" class="px-info" :class="{ folded, more: more && !folded }" aria-live="polite">
+    <strong>{{ current?.title ?? '初始状态' }}</strong>
+    <span v-if="!folded">{{ current?.narration ?? '点击播放，或用左右方向键逐步查看。' }}</span>
+    <button v-if="more && !folded" data-explain aria-label="展开完整讲解" @click="emit('explain')">
+      全文
     </button>
-
-    <template v-if="!collapsed">
-      <div class="meta">
-        步骤 {{ step }} / {{ total }}
-        <span v-if="current" class="title">· {{ current.title }}</span>
-      </div>
-
-      <p v-if="current" class="narration">
-        {{ current.narration }}
-      </p>
-      <p v-else class="narration muted">
-        点「播放」开始，或用
-        <span class="i-ph-caret-left-bold key" />
-        <span class="i-ph-caret-right-bold key" />
-        逐步查看
-      </p>
-
-      <div class="ctl">
+    <button v-if="!demo" data-collapse :aria-expanded="!folded" title="折叠或展开讲解" aria-label="折叠或展开讲解" @click="folded = !folded">
+      <i :class="folded ? 'i-ph-caret-up-bold' : 'i-ph-caret-down-bold'" />
+    </button>
+  </div>
+  <div v-if="!timeline || total > 0" class="px-player">
+    <span class="sr-only" data-progress>{{ demo ? step + 1 : step }} / {{ demo ? total + 1 : total }}</span>
+    <button data-prev :disabled="step === 0" title="上一步" aria-label="上一步" @click="emit('prev')">
+      <i class="i-ph-caret-left-bold" />
+    </button>
+    <button data-play class="px-play" :aria-label="label" :title="label" @click="emit('togglePlay')">
+      <i :class="playing ? 'i-ph-pause-fill' : 'i-ph-play-fill'" /><em>{{ label }}</em>
+    </button>
+    <button data-next :disabled="step === total" title="下一步" aria-label="下一步" @click="emit('next')">
+      <i class="i-ph-caret-right-bold" />
+    </button>
+    <div ref="track" class="px-progress" :class="{ 'range-progress': compact }">
+      <template v-if="compact">
+        <input :aria-label="timeline ? '语句位置' : '步骤位置'" :aria-valuetext="String(demo ? step + 1 : step)" type="range" min="0" :max="total" :value="step" @input="emit('jump', Number(($event.target as HTMLInputElement).value))">
+        <output>{{ demo ? step + 1 : step }}/{{ demo ? total + 1 : total }}</output>
+      </template>
+      <template v-else>
         <button
-          data-prev
-          :disabled="step === 0"
-          aria-label="上一步"
-          title="上一步"
-          @click="emit('prev')"
+          v-for="n in total + 1" :key="n" :aria-label="`第 ${demo ? n : n - 1} 步`"
+          :aria-current="step === n - 1 ? 'step' : undefined" :class="{ done: n - 1 < step }" @click="emit('jump', n - 1)"
         >
-          <span class="i-ph-caret-left-bold" />
+          <span>{{ demo ? n : n - 1 }}</span>
         </button>
-        <button
-          class="primary"
-          data-play
-          :aria-label="playing ? '暂停' : '播放'"
-          @click="emit('togglePlay')"
-        >
-          <span :class="playing ? 'i-ph-pause-fill' : 'i-ph-play-fill'" />
-          {{ playing ? '暂停' : '播放' }}
-        </button>
-        <button
-          data-next
-          :disabled="step === total"
-          aria-label="下一步"
-          title="下一步"
-          @click="emit('next')"
-        >
-          <span class="i-ph-caret-right-bold" />
-        </button>
-        <div class="bar">
-          <i :style="{ width: `${total ? (step / total) * 100 : 0}%` }" />
-        </div>
-      </div>
-    </template>
+      </template>
+    </div>
+    <button data-do="loop" :aria-pressed="loop" title="循环播放" aria-label="循环播放" @click="emit('cycle')">
+      <i class="i-ph-repeat-bold" />
+    </button>
+    <button data-do="speed" title="切换速度" aria-label="播放速度" @click="emit('speed')">
+      {{ (rate ?? 1).toFixed(1) }}&times;
+    </button>
   </div>
 </template>
 
 <style scoped>
-/* 浮层是唯一允许使用 backdrop-filter 的地方 */
-/*
- * 靠右下角摆放，而不是底部居中：原型链的图是纵向生长的，实例节点正落在
- * 画布中轴线的下方，居中浮层会把它盖住。
- */
-.panel {
-  position: absolute;
-  right: 20px;
-  bottom: 20px;
-  width: min(440px, calc(100% - 40px));
-  padding: 12px 16px;
-  border: 1px solid var(--node-border);
-  border-radius: 14px;
-  background: var(--panel-bg);
-  backdrop-filter: blur(var(--panel-blur));
-  color: var(--text-primary);
+.px-info { position: relative; overflow-y: auto; scrollbar-width: thin; }
+.px-info:has([data-collapse]) { padding-right: 42px; display: flex; flex-direction: column; gap: 3px; padding-block: 6px; justify-content: safe center; }
+.px-info:has([data-collapse]) strong { font-size: 15px; }
+.px-screen .px-info.more { padding-right: 48px; }
+.px-info.more:has([data-collapse]) { padding-right: 86px; }
+.px-info.more span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.px-info.more [data-explain] { right: 4px; padding-inline: 6px; color: var(--tone); font-size: 12px; }
+.px-info.more:has([data-collapse]) [data-explain] { right: 40px; }
+@media (max-height: 700px) {
+  .px-info.more span { -webkit-line-clamp: 1; }
+  .px-info.more:has([data-collapse]) span { -webkit-line-clamp: 2; }
 }
-
-.panel[data-collapsed='true'] {
-  width: auto;
-  padding: 6px 12px;
-}
-
-.collapse {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  float: right;
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.meta {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.title {
-  color: var(--text-primary);
-}
-
-.narration {
-  margin: 8px 0 10px;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.muted {
-  color: var(--text-muted);
-}
-
-.ctl {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ctl button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 12px;
-  border: 1px solid var(--node-border);
-  border-radius: 8px;
-  background: var(--node-surface);
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
-.ctl button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.ctl .primary {
-  border-color: var(--edge-prototype);
-}
-
-/* 正文里提到的方向键，压低一点基线才不会顶着行高 */
-.key {
-  vertical-align: -0.12em;
-}
-
-.bar {
-  flex: 1;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--node-surface);
-}
-
-.bar i {
-  display: block;
-  height: 100%;
-  border-radius: 2px;
-  background: var(--edge-prototype);
-  transition: width 0.3s;
-}
+.px-info.folded strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.range-progress { gap: 5px; font: 12px var(--mono); }
+.range-progress output { flex: none; font-variant-numeric: tabular-nums; }
+.px-screen .range-progress input { width: 0; flex: 1; min-width: 0; padding: 0; accent-color: var(--tone); }
+.px-info button { position: absolute; top: 4px; right: 0; }
+.px-progress { min-width: 0; overflow-x: auto; scrollbar-width: thin; padding-block: 2px; }
 </style>

@@ -7,9 +7,8 @@ JavaScript 原型链可视化。Vue 3 + Vite + UnoCSS + TypeScript + `@vue-flow/
 
 ## 常驻索引
 
-- **每次开工必读**：本文件 → [`.docs/README.md`](.docs/README.md) 按表接上下文 →
-  [`.docs/progress.md`](.docs/progress.md) 看「现在到哪了、还欠什么」。
-- **每次提交必走** `/commit` skill，不要手写 `git add` + `git commit` 绕过去——
+- 每次开工先读[项目接续入口](.docs/codex-context/README.md)、[文档索引](.docs/README.md)和[当前进度](.docs/progress.md)，核对分支和工作区，避免重复实施或覆盖未提交改动。
+- **每次提交必走** `$commit` skill，不要手写 `git add` + `git commit` 绕过去——
   该 skill 里有本仓库的提交规则（Conventional Commits、不加 `Co-Authored-By` trailer），
   手动操作会漏掉，产出不合规的 commit。
 
@@ -105,3 +104,8 @@ JavaScript 原型链可视化。Vue 3 + Vite + UnoCSS + TypeScript + `@vue-flow/
   换个主题就得换掉整棵 filter 节点。
 - **流光只在 `traverse` 播放时开启，静止时是实线。** 全屏持续爬行的虚线看久了眩晕，
   也会稀释关键时刻的注意力。
+
+## Codex 接续约定
+
+- 修改子目录前，读取目标路径上适用的 `AGENTS.md`，避免漏掉局部约束。
+- 日常开发在 `dev`，`main` 为稳定线。合并到 `main` 须明确授权，使用快进合并。推送、发布及浏览器验证各自按本次授权执行，历史授权不沿用。

@@ -1,101 +1,51 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { vFollowActive } from './followActive'
 
 const props = defineProps<{
+  steps?: number[]
   code: string
-  /** 需高亮的行区间，1 起算，闭区间 */
   highlight?: [number, number]
+  choices?: string[]
+  selected?: number
 }>()
-
+const emit = defineEmits<{ choose: [index: number], seek: [line: number] }>()
 const collapsed = ref(false)
-const lines = computed(() => props.code.split('\n'))
-
-function isActive(lineNo: number) {
-  if (!props.highlight)
-    return false
-  const [from, to] = props.highlight
-  return lineNo >= from && lineNo <= to
-}
+const tokens = computed(() => props.code.split('\n').map(line =>
+  line.split(/(\/\/.*|'[^']*'|"[^"]*"|\b(?:function|class|const|this|let|new|extends|return|true|false|null|undefined|instanceof|\d+)\b|=>|\b\w+(?=\())/g)
+    .filter(Boolean)
+    .map(text => ({
+      text,
+      tag: /^[\d'"]/.test(text) ? 'u' : /^(?:function|class|const|this|let|new|extends|return|true|false|null|undefined|instanceof|=>)$/.test(text) ? 'b' : /^\w+$/.test(text) ? 'em' : 'span',
+    }))))
 </script>
 
 <template>
-  <div class="panel">
-    <div class="bar">
-      <span class="name">code.js</span>
-      <button
-        data-collapse
-        :aria-label="collapsed ? '展开代码' : '折叠代码'"
-        :title="collapsed ? '展开代码' : '折叠代码'"
-        @click="collapsed = !collapsed"
-      >
-        <span :class="collapsed ? 'i-ph-caret-right-bold' : 'i-ph-caret-down-bold'" />
-      </button>
-    </div>
-
-    <pre v-if="!collapsed" class="code"><code
-      v-for="(line, i) in lines"
-      :key="i"
-      data-line
-      :data-active="String(isActive(i + 1))"
-      class="line"
-    >{{ line || ' ' }}</code></pre>
-  </div>
+  <section v-follow-active class="deck">
+    <button class="file" data-collapse :aria-expanded="!collapsed" aria-label="示例代码" @click="collapsed = !collapsed">
+      <i class="fold" :class="collapsed ? 'i-ph-caret-right-bold' : 'i-ph-caret-down-bold'" />
+      <i class="i-ph-code-bold" />示例代码
+    </button>
+    <template v-if="!collapsed">
+      <div class="snippet">
+        <div v-for="(line, i) in tokens" :key="i" :data-line="i + 1" :role="steps?.includes(i + 1) ? 'button' : undefined" :tabindex="steps?.includes(i + 1) ? 0 : undefined" :data-active="!!highlight && i + 1 >= highlight[0] && i + 1 <= highlight[1]" @click="emit('seek', i + 1)" @keydown.enter="emit('seek', i + 1)" @keydown.space.prevent="emit('seek', i + 1)">
+          <component :is="part.tag" v-for="(part, j) in line" :key="j">
+            {{ part.text }}
+          </component>
+        </div>
+      </div>
+      <div v-if="choices" class="pick">
+        <button v-for="(text, i) in choices" :key="text" :aria-pressed="i === selected" @click="emit('choose', i)">
+          <em>{{ text }}</em>
+        </button>
+      </div>
+    </template>
+  </section>
 </template>
 
 <style scoped>
-/* 浮层允许 backdrop-filter */
-.panel {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  width: min(360px, calc(100% - 40px));
-  overflow: hidden;
-  border: 1px solid var(--node-border);
-  border-radius: 12px;
-  background: var(--panel-bg);
-  backdrop-filter: blur(var(--panel-blur));
-}
-
-.bar {
-  display: flex;
-  align-items: center;
-  padding: 5px 10px;
-  border-bottom: 1px solid var(--node-border);
-}
-
-.name {
-  color: var(--text-muted);
-  font-size: 11px;
-}
-
-.bar button {
-  display: inline-flex;
-  margin-left: auto;
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.code {
-  margin: 0;
-  padding: 8px 0;
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-.line {
-  display: block;
-  padding: 0 12px;
-  color: var(--text-muted);
-  white-space: pre;
-}
-
-.line[data-active='true'] {
-  padding-left: 10px;
-  border-left: 2px solid var(--edge-prototype);
-  background: var(--node-header);
-  color: var(--text-primary);
-}
+.file .fold { order: 1; margin-left: auto; color: var(--dim); font-size: 13px; }
+.file i:last-child { margin-left: 0; color: var(--tone); font-size: 16px; transform: none; }
+.snippet { overflow-x: auto; scrollbar-width: thin; }
+[data-active=true] { background: var(--soft); box-shadow: inset 2px 0 var(--tone); border-radius: 5px; }
 </style>

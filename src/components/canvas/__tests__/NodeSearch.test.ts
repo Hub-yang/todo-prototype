@@ -42,3 +42,22 @@ describe('nodeSearch', () => {
     expect((w.find('input').element as HTMLInputElement).value).toBe('')
   })
 })
+
+it('弹层可浏览全部节点，也能输入回车定位', async () => {
+  const w = mount(NodeSearch, { props: { nodes, browse: true } })
+  expect(w.findAll('button[data-hit]')).toHaveLength(4)
+  await w.find('input').setValue('date')
+  await w.find('input').trigger('keydown.enter')
+  expect(w.emitted('pick')?.[0]).toEqual(['Date'])
+})
+
+it('搜索回车不会再次激活恢复焦点的打开按钮，输入法组字时不提交', async () => {
+  const w = mount(NodeSearch, { props: { nodes, browse: true } })
+  const input = w.get('input')
+  await input.setValue('date')
+  const enter = (isComposing: boolean) => input.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing, cancelable: true }))
+  expect(enter(true)).toBe(true)
+  expect(w.emitted('pick')).toBeUndefined()
+  expect(enter(false)).toBe(false)
+  expect(w.emitted('pick')).toEqual([['Date']])
+})

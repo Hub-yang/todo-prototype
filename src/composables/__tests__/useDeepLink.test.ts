@@ -103,3 +103,9 @@ describe('useDeepLink', () => {
     expect(s.replaceQuery).toHaveBeenCalledTimes(1)
   })
 })
+
+it('同一节课也能重新打开另一页进度', async () => {
+  const s = setup({ id: 'b1', query: { step: '2' } })
+  await s.navigate('b1', { step: '1' })
+  expect(s.player.step.value).toBe(1)
+})

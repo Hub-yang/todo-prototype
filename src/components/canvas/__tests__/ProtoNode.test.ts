@@ -87,3 +87,20 @@ describe('protoNode', () => {
     expect(w.find('[data-chevron]').classes()).toContain('i-ph-caret-right-bold')
   })
 })
+
+it('工作台命中具体属性，点击节点聚焦', async () => {
+  const w = mount(ProtoNode, {
+    props: { id: node.id, data: { node, dimmed: false, highlighted: true, card: { mode: 'basic' as const, width: 190, height: 105, hit: 'say' } } },
+    global: { stubs: { Handle: true } },
+  })
+  expect(w.get('.found').text()).toContain('say')
+  await w.get('[data-node]').trigger('click')
+  expect(w.emitted('inspect')?.[0]).toEqual([node.id])
+})
+
+it('引用行提供原生键盘按钮和完整目标名，普通属性不进入 Tab 序列', () => {
+  const w = mountNode()
+  const links = w.findAll('button[data-prop-row]')
+  expect(links.map(b => b.attributes('aria-label'))).toEqual(['constructor 指向 Person', '[[Prototype]] 指向 Object.prototype'])
+  expect(w.findAll('button[data-prop-row].nodrag')).toHaveLength(2)
+})

@@ -4,7 +4,7 @@ import process from 'node:process'
 import { describe, expect, it } from 'vitest'
 
 /**
- * 设计语言守卫：CLAUDE.md 规定图标一律用 UnoCSS 的 i-ph-* 类名，
+ * 设计语言守卫：AGENTS.md 规定图标一律用 UnoCSS 的 i-ph-* 类名，
  * 禁止拿 Unicode 字符或 emoji 充当图标。
  *
  * 这条规则最容易被「顺手打个 ▶ 先跑起来」破坏，而且它不会让任何功能测试变红，

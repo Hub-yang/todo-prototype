@@ -269,8 +269,7 @@ describe('protoCanvas', () => {
     expect(w.findComponent({ name: 'VueFlow' }).props('onlyRenderVisibleElements')).toBe(true)
   })
 
-  it('自动适配时为左上代码面板与右下讲解面板让出位置', () => {
-    // 浮层压在画布之上，按图的真实边界适配会让左上、右下的节点被盖住
+  it('自动适配时在画布四周保留箭头与标签间距', () => {
     const w = mountCanvas()
     fitBounds.mockClear()
     w.vm.fitAll()
@@ -301,7 +300,7 @@ describe('protoCanvas', () => {
     expect(edges.find(e => e.id === 'e-self')!.targetHandle).not.toBe('t-top')
   })
 
-  it('视口越窄，为代码面板让出的比例越大——面板是固定宽度，不随窗口缩放', () => {
+  it('视口越窄，相同屏幕留白所占的比例越大', () => {
     const wide = mount(ProtoCanvas, { props: { graph }, global: { stubs: { VueFlow: true } } })
     wide.vm.onPaneReady({ fitBounds, dimensions: { width: 1440, height: 900 } } as never)
     fitBounds.mockClear()
@@ -318,4 +317,167 @@ describe('protoCanvas', () => {
     const leftRatio = (b: { x: number, width: number }) => (raw.x - b.x) / b.width
     expect(leftRatio(narrowBounds)).toBeGreaterThan(leftRatio(wideBounds))
   })
+})
+
+it('d1 两组构造函数在初始态就各占一行，补全关系时不跳位', async () => {
+  const { d1ChickenEgg } = await import('~/scenes/d1-chicken-egg')
+  const { replay } = await import('~/core')
+  const complete = replay(d1ChickenEgg, d1ChickenEgg.steps.length)
+  const w = mountCanvas({ graph: d1ChickenEgg.initial, layoutGraph: complete, lesson: true })
+  const rows = () => (w.vm.nodes as PosNode[]).map(n => n.position.y)
+  const start = rows()
+  expect(start[0]).not.toBe(start[1])
+  expect(start[0]).toBe(start[3])
+  expect(start[1]).toBe(start[2])
+  await w.setProps({ graph: complete })
+  expect(rows()).toEqual(start)
+})
+
+it('全景搜索在原始缩放下能找回移出视野的卡片', async () => {
+  const { createDemo } = await import('~/scenes/studio')
+  const wrapper = mount(ProtoCanvas, {
+    props: { graph: createDemo('map', false).graph, mode: 'map' },
+    global: { stubs: { VueFlow: true } },
+  })
+  const setViewport = vi.fn()
+  wrapper.vm.onPaneReady({ fitBounds, setViewport, dimensions: { width: 736, height: 452 }, viewport: { zoom: 1, x: -300, y: 0 } } as never)
+  await wrapper.vm.$nextTick()
+  setViewport.mockClear()
+  wrapper.vm.focusNode('Array')
+  expect(setViewport).toHaveBeenCalledWith({ zoom: 1, x: 0, y: 0 }, { duration: 240 })
+  const card = (wrapper.vm.nodes as PosNode[]).find(n => n.id === 'Array')!
+  card.position.x = -400
+  wrapper.vm.focusNode('Array')
+  expect(setViewport.mock.lastCall?.[0].x).toBeGreaterThan(400)
+  wrapper.unmount()
+})
+
+it('侧栏往返保留拖动偏移、用户缩放和平移，只有显式重置才清空', async () => {
+  let resize!: (width: number) => void
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(notify: (entries: unknown[]) => void) {
+      resize = width => notify([{ contentRect: { width, height: 500 } }])
+    }
+
+    observe() {}
+    disconnect() {}
+  })
+  try {
+    const { createDemo } = await import('~/scenes/studio')
+    const w = mount(ProtoCanvas, { props: { graph: createDemo('basic', false).graph, mode: 'basic' }, global: { stubs: { VueFlow: true } } })
+    const viewport = { x: 0, y: 0, zoom: 1 }
+    const setViewport = vi.fn(next => Object.assign(viewport, next))
+    w.vm.onPaneReady({ viewport, setViewport, dimensions: { width: 800, height: 500 } } as never)
+    await w.vm.$nextTick()
+    resize(800)
+    await w.vm.$nextTick()
+    const first = () => (w.vm.nodes as PosNode[])[0]
+    const origin = { ...first().position }
+    first().position.x += 47
+    w.vm.markDragged(first().id)
+    w.getComponent({ name: 'VueFlow' }).vm.$emit('moveStart', { event: { sourceEvent: {} } })
+    Object.assign(viewport, { x: -70, y: 23, zoom: 1.3 })
+    for (const width of [1100, 800]) {
+      resize(width)
+      await w.vm.$nextTick()
+      await w.vm.$nextTick()
+      expect(viewport.zoom).toBe(1.3)
+    }
+    expect(first().position.x).toBe(origin.x + 47)
+    expect(viewport.x).toBeCloseTo(-70)
+    w.vm.resetLayout()
+    expect(first().position).toEqual(origin)
+    expect(viewport.zoom).toBe(1)
+    w.unmount()
+  }
+  finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('减少动态效果时聚焦与恢复直接定位', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  try {
+    const w = mountCanvas({ lesson: true })
+    await w.vm.$nextTick()
+    await w.setProps({ selected: 'p1' })
+    expect(fitBounds.mock.lastCall?.[1].duration).toBe(0)
+    await w.setProps({ selected: '' })
+    expect(fitBounds.mock.lastCall?.[1].duration).toBe(0)
+    w.unmount()
+  }
+  finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('画布销毁前停止还在执行的视口过渡，避免下一课接收旧帧', async () => {
+  const interrupt = vi.fn()
+  const w = mountCanvas()
+  w.vm.onPaneReady({ fitBounds, d3Selection: { interrupt } } as never)
+  await w.vm.$nextTick()
+  w.unmount()
+  expect(interrupt).toHaveBeenCalled()
+})
+
+it('聚焦后手动缩放再跨紧凑布局断点，选中卡片仍居中', async () => {
+  let resize!: (width: number) => void
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(notify: (entries: unknown[]) => void) {
+      resize = width => notify([{ contentRect: { width, height: 646 } }])
+    }
+
+    observe() {}
+    disconnect() {}
+  })
+  try {
+    const { getScene } = await import('~/scenes')
+    const w = mountCanvas({ graph: getScene('c3')!.initial, lesson: true })
+    const viewport = { x: 0, y: 0, zoom: 1 }
+    const setViewport = vi.fn(next => Object.assign(viewport, next))
+    w.vm.onPaneReady({ viewport, setViewport, fitBounds } as never)
+    await w.vm.$nextTick()
+    resize(500)
+    await w.vm.$nextTick()
+    await w.setProps({ selected: 'Cat.prototype' })
+    const pos = () => (w.vm.nodes as PosNode[]).find(n => n.id === 'Cat.prototype')!.position
+    w.getComponent({ name: 'VueFlow' }).vm.$emit('moveStart', { event: { sourceEvent: {} } })
+    Object.assign(viewport, { x: 250 - 2 * (pos().x + 81), zoom: 2 })
+    resize(736)
+    await w.vm.$nextTick()
+    expect(viewport.zoom).toBe(2)
+    expect(viewport.x + viewport.zoom * (pos().x + 123)).toBeCloseTo(368)
+    w.unmount()
+  }
+  finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('实验横屏只显示一跳时横向排列，更新值后仍保留拖拽', async () => {
+  const w = mountCanvas({ observed: true, lesson: true, mobile: true, horizontal: true })
+  const list = w.vm.nodes as PosNode[]
+  expect(list[0].position.y).toBe(list[1].position.y)
+  expect(list[0].position.x).toBeLessThan(list[1].position.x)
+  w.vm.markDragged('p1')
+  list[0].position.x = 65
+  await w.setProps({ graph: { ...graph, nodes: graph.nodes.map(n => ({ ...n, props: [{ key: 'x', value: '42', kind: 'data' }] })) } })
+  expect((w.vm.nodes as PosNode[])[0].position.x).toBe(65)
+  w.unmount()
+})
+
+it('实验定位时包括目标卡片和一跳原型，避免只放大一个点', async () => {
+  const w = mountCanvas({ observed: true, lesson: true, mobile: true })
+  await w.vm.$nextTick()
+  w.vm.focusNode('p1', 0)
+  expect(fitBounds.mock.lastCall?.[0].height).toBeGreaterThanOrEqual(202)
+  w.unmount()
+})
+
+it('定位查找终点时仍能看见来路', async () => {
+  const w = mountCanvas({ observed: true, lesson: true, mobile: true, trace: ['e1'] })
+  await w.vm.$nextTick()
+  w.vm.focusNode('Person.prototype', 0)
+  expect(fitBounds.mock.lastCall?.[0].height).toBeGreaterThanOrEqual(202)
+  w.unmount()
 })

@@ -92,9 +92,9 @@ describe('protoEdge', () => {
     // 关键是没有被抬到目标节点上方——跨层边不该走同层那套规则
     expect(y).toBeGreaterThan(320)
     expect(y).toBeLessThan(460)
-    // 落点固化为改动前的值，跨层边的观感必须一个像素都不变
+    // 保持原有横向落点，纵向留出标签与节点之间的间距
     expect(x).toBeCloseTo(251.6, 1)
-    expect(y).toBeCloseTo(413.6, 1)
+    expect(y + 11).toBeLessThan(400)
   })
 
   it('同层边的标签抬到节点上方，不去挤两节点之间的缝隙', () => {
@@ -185,4 +185,28 @@ describe('protoEdge', () => {
   it('拿不到节点信息时退回原来的算法，不抛错', () => {
     expect(() => labelPoint(mountEdge({ kind: 'proto', label: 'prototype' }))).not.toThrow()
   })
+})
+
+it('静止保留方向箭头，暂停时不显示移动粒子', () => {
+  const edge = mountEdge({ kind: 'proto' })
+  expect(edge.find('[data-tip]').exists()).toBe(true)
+  expect(edge.find('[data-pulse]').exists()).toBe(false)
+})
+
+it('高亮的标签保留出边的语义类型', () => {
+  const edge = mountEdge({ kind: 'prototype', highlighted: true, label: 'prototype' })
+  expect(edge.get('.edge-label.lit').attributes('data-kind')).toBe('prototype')
+})
+
+it('课程窄行距下，跨层标签不碰下方卡片', () => {
+  const { y } = labelPoint(mountEdge({ kind: 'proto', label: '[[Prototype]]' }, {
+    sourceNode: nodeAt(0, 161),
+    targetNode: nodeAt(0, 0),
+    sourceX: 248,
+    sourceY: 230,
+    targetX: 123,
+    targetY: 0,
+  }))
+  expect(y + 11).toBeLessThan(161)
+  expect(y - 11).toBeGreaterThan(120)
 })

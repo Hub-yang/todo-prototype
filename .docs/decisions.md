@@ -3,6 +3,14 @@
 为什么是现在这个样子。想推翻其中任何一条之前，先读这里的理由——多数条目是权衡的结果，
 不是随手定的默认值。完整论证见 [`archive/2026-09-10-prototype-chain-visualizer-design.md`](archive/2026-09-10-prototype-chain-visualizer-design.md)。
 
+## 2026-12-16 · 案例与自由实验
+
+保留首页和原 13 课。新入口复用 H 工作台，在案例里复用构建前生成的运行记录。只有明确点击运行才下载 Worker 和 QuickJS。采用原生多行编辑框保留输入法和撤销，不引入完整 IDE。
+
+预研比较后选 Babel Parser 在同步 Script 的完整顶层语句后插入采样。保留方法接收者、super 和计算键的原始执行顺序。普通属性查找依据完整图推演，getter 的结果和自定义判定只看已绑定的真实值。不能从对象图反推的行为不补执行。
+
+观察器共享未变节点和边集合，界面按需还原。沿用 Vue Flow 和课程布局，图过大时分段，允许检索被隐藏的对象。支持范围和目标见[规格](specs/2026-12-16-prototype-workbench.md)，对照依据见[预研](reviews/2026-12-16-prototype-lab.md)。
+
 ## 立项依据：竞品的缺口
 
 | 站点 | 形态 | 缺口 |
@@ -44,7 +52,7 @@
 | 期次 | 内容 | 状态 |
 |---|---|---|
 | 一期 | 13 个场景 + 探索式高亮 + 双主题 + 分享深链 + PNG 导出 | 已完成，见 [`progress.md`](progress.md) |
-| 二期 | 代码沙盒：用户输入任意 JS → `runtimeAdapter` → 同一套 `GraphState` | 未立项 |
+| 二期 | 八例与受限同步 Script 实验，共用 `GraphState` 与播放器 | 已本地实现，见[验收](reviews/2026-12-16-prototype-workbench.md) |
 | 三期 | 动手搭建练习：用户自己拖节点、连 `[[Prototype]]` 线，系统 diff 校验 | 未立项 |
 
 **一期明确不做（YAGNI）**：用户账号、任何后端、i18n、GIF 导出、E2E/视觉回归、

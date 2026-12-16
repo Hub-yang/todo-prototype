@@ -1,82 +1,57 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import type { ExportOptions } from '~/utils/exportImage'
+import { ref, watch } from 'vue'
+import { useTheme } from '~/composables/useTheme'
 import { exportPng } from '~/utils/exportImage'
 
-const props = defineProps<{
-  target: HTMLElement | null
-  filename: string
-}>()
-
-const busy = ref(false)
+const props = defineProps<{ target: HTMLElement | null, filename: string, caption?: ExportOptions['caption'] }>()
+const { theme } = useTheme()
+const paper = ref(false)
+const retry = ref(0)
 const failed = ref(false)
-
-async function onExport() {
-  if (!props.target || busy.value)
-    return
-
-  busy.value = true
+const image = ref('')
+watch([() => props.target, paper, retry, () => props.caption], async ([target], _, onCleanup) => {
   failed.value = false
+  image.value = ''
+  if (!target)
+    return
+  const controller = new AbortController()
+  onCleanup(() => controller.abort())
   try {
-    await exportPng(props.target, props.filename)
+    const data = await exportPng(target, props.filename, { preview: true, caption: props.caption, theme: paper.value ? 'paper' : theme.value, signal: controller.signal })
+    if (!controller.signal.aborted && data)
+      image.value = data
   }
-  catch (error) {
-    // 导出可能超时或被浏览器限制，要让用户看到结果而不是静默无反应
-    failed.value = true
-    setTimeout(() => (failed.value = false), 2400)
-    console.error('[导出图片失败]', error)
+  catch {
+    if (!controller.signal.aborted)
+      failed.value = true
   }
-  finally {
-    busy.value = false
-  }
-}
-
-const label = computed(() => {
-  if (busy.value)
-    return '导出中…'
-  return failed.value ? '导出失败' : '导出图片'
-})
-
-// 三个状态各自写成完整字面量：UnoCSS 扫源文件文本提类名，拼接出来的扫不到
-const icon = computed(() => {
-  if (busy.value)
-    return 'i-ph-spinner-gap-bold spinning'
-  return failed.value ? 'i-ph-warning-circle-bold' : 'i-ph-download-simple-bold'
-})
+}, { immediate: true })
 </script>
 
 <template>
-  <button data-export :disabled="busy" :title="label" @click="onExport">
-    <span data-icon :class="icon" />
-    {{ label }}
+  <div class="formats">
+    <button :aria-pressed="!paper" @click="paper = false">
+      当前配色
+    </button>
+    <button :aria-pressed="paper" @click="paper = true">
+      博客浅色
+    </button>
+  </div>
+  <template v-if="image">
+    <img :src="image" alt="当前画布预览">
+    <a :href="image" :download="filename"><i data-icon class="i-ph-download-simple-bold" />保存 PNG</a>
+  </template>
+  <button v-else-if="failed" @click="retry++">
+    <i data-icon class="i-ph-warning-circle-bold" />导出失败，点击重试
   </button>
+  <p v-else role="status">
+    正在生成预览…
+  </p>
 </template>
 
 <style scoped>
-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 14px;
-  border: 1px solid var(--node-border);
-  border-radius: 999px;
-  background: var(--panel-bg);
-  backdrop-filter: blur(var(--panel-blur));
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.spinning {
-  animation: spin 0.9s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
+.formats { display: flex; gap: 6px; margin-block: 10px; }
+.formats button { justify-content: center; }
+img { display: block; width: 100%; max-height: 53dvh; object-fit: contain; border: 1px solid var(--stroke); border-radius: 9px; }
 </style>

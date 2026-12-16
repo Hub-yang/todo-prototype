@@ -49,3 +49,27 @@ describe('codePanel', () => {
     expect(w.find('[data-collapse]').attributes('aria-label')).toBeTruthy()
   })
 })
+
+it('代码安全分词，表达式可直接运行', async () => {
+  const w = mount(CodePanel, { props: { code, choices: ['p1.name', 'p1.say()'] } })
+  expect(w.get('.snippet b').text()).toBe('function')
+  await w.findAll('.pick button')[1].trigger('click')
+  expect(w.emitted('choose')).toEqual([[1]])
+})
+
+it('侧栏只滚动当前面板，把高亮行移到吸顶标题下方', async () => {
+  const w = mount(CodePanel, { props: { code } })
+  const panel = w.get('section').element
+  Object.defineProperty(panel, 'clientHeight', { value: 150 })
+  Object.defineProperty(w.get('.file').element, 'offsetHeight', { value: 46 })
+  Object.defineProperty(w.findAll('[data-line]')[3].element, 'offsetTop', { value: 240 })
+  await w.setProps({ highlight: [4, 4] })
+  expect(panel.scrollTop).toBeGreaterThan(90)
+  expect(panel.scrollTop).toBeLessThanOrEqual(194)
+})
+
+it('可定位的代码行空格只跳转一次', async () => {
+  const w = mount(CodePanel, { props: { code: 'let n=1', steps: [1] } })
+  await w.get('[data-line]').trigger('keydown', { key: ' ' })
+  expect(w.emitted('seek')).toEqual([[1]])
+})

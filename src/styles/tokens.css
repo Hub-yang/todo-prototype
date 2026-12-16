@@ -1,84 +1,95 @@
-/* 三套主题的 design token。组件中禁止出现任何颜色字面量。 */
 :root,
 [data-theme='aurora'] {
-  --canvas-bg: #0a0f24;
-  --canvas-grid: #1a2340;
-  --canvas-glow-a: rgb(124 58 237 / 33%);
-  --canvas-glow-b: rgb(6 182 212 / 33%);
-
-  --node-surface: rgb(255 255 255 / 6%);
-  --node-border: rgb(255 255 255 / 18%);
-  --node-header: rgb(255 255 255 / 8%);
-
-  --text-primary: #f3f6ff;
-  --text-muted: #c3cbe6;
-
-  --edge-prototype: #22d3ee;
-  --edge-proto: #f472b6;
-  --edge-constructor: #64748b;
-
-  --glow-size: 6px;
-  --glow-color: rgb(244 114 182 / 60%);
-  --focus-dim: 0.22;
-
-  --panel-bg: rgb(17 26 51 / 88%);
+  color-scheme: dark;
+  --canvas-bg: #0d1218;
+  --canvas-grid: #7aa9b13b;
+  --canvas-glow-a: #11292c83;
+  --canvas-glow-b: transparent;
+  --node-surface: #1b212a;
+  --node-border: #45515d;
+  --node-header: #232d35;
+  --text-primary: #f0f5fa;
+  --text-muted: #a0acb9;
+  --edge-prototype: #be9aff;
+  --edge-proto: #58f2c1;
+  --edge-constructor: #ffb782;
+  --panel-bg: #171c23;
+  --stroke: #303741;
+  --line: #313b43;
+  --soft: #203c36;
+  --on: #0e201e;
+  --wire: #74838f;
+  --hint: #d597fe;
+  --val: #ffb48c;
+  --bright: #effffb;
+  --shade: #03090f;
+  --glow-size: 7px;
+  --focus-dim: 0.23;
   --panel-blur: 10px;
 }
 
 [data-theme='neon'] {
   --canvas-bg: #05060f;
-  --canvas-grid: #16224a;
-  --canvas-glow-a: transparent;
-  --canvas-glow-b: transparent;
-
-  --node-surface: #0c1428;
-  --node-border: #22d3ee;
-  --node-header: rgb(34 211 238 / 12%);
-
+  --canvas-glow-a: #1814428f;
+  --canvas-grid: #354478;
+  --panel-bg: #10152a;
+  --node-surface: #10192e;
+  --node-border: #415074;
+  --node-header: #172344;
   --text-primary: #eaf2ff;
-  --text-muted: #8ea6cf;
-
-  --edge-prototype: #22d3ee;
-  --edge-proto: #f472b6;
-  --edge-constructor: #475569;
-
+  --text-muted: #a2b6da;
+  --edge-prototype: #c899ff;
+  --edge-proto: #46ddff;
+  --edge-constructor: #ffab72;
+  --soft: #173647;
+  --stroke: #283954;
+  --line: #323c59;
   --glow-size: 10px;
-  --glow-color: rgb(34 211 238 / 75%);
-  --focus-dim: 0.15;
-
-  --panel-bg: rgb(5 6 15 / 92%);
-  --panel-blur: 8px;
 }
 
-/* paper 仅用于导出，不进主题切换器 */
 [data-theme='paper'] {
+  color-scheme: light;
   --canvas-bg: #f7f9fe;
   --canvas-grid: #e8eefa;
   --canvas-glow-a: transparent;
-  --canvas-glow-b: transparent;
-
-  --node-surface: #fff;
-  --node-border: #c7d2fe;
-  --node-header: #eef2ff;
-
-  --text-primary: #1e293b;
-  --text-muted: #64748b;
-
-  --edge-prototype: #6366f1;
-  --edge-proto: #db2777;
-  --edge-constructor: #94a3b8;
-
-  --glow-size: 0;
-  --glow-color: transparent;
-  --focus-dim: 0.35;
-
+  --node-surface: #ffffff;
+  --node-border: #bccad7;
+  --node-header: #eff5ff;
+  --text-primary: #172334;
+  --text-muted: #485972;
+  --edge-prototype: #6844bf;
+  --edge-proto: #007857;
+  --edge-constructor: #aa4e10;
+  --bright: #ffffff;
+  --on: #ffffff;
+  --soft: #d2f3ea;
+  --wire: #5d7186;
+  --val: #904210;
   --panel-bg: #fff;
-  --panel-blur: 0;
+  --stroke: #c0cee0;
+  --line: #c0cee0;
+  --shade: transparent;
+  --glow-size: 0px;
+  --focus-dim: 0.55;
+  --panel-blur: 0px;
 }
 
-html,
-body,
-#app {
+:root, [data-theme] {
+  --bg: var(--canvas-bg);
+  --panel: var(--panel-bg);
+  --text: var(--text-primary);
+  --dim: var(--text-muted);
+  --tone: var(--edge-proto);
+  --hit: var(--tone);
+  --violet: var(--edge-prototype);
+  --amber: var(--edge-constructor);
+  --glow-color: color-mix(in srgb, var(--tone) 56%, transparent);
+  --mono: 'SFMono-Regular', Menlo, Consolas, monospace;
+  --face: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  --round: 14px;
+}
+
+html, body, #app {
   height: 100%;
   margin: 0;
   background: var(--canvas-bg);

@@ -17,16 +17,17 @@ describe('exportPng', () => {
     document.documentElement.dataset.theme = 'aurora'
   })
 
-  it('导出期间临时切到 paper 主题，结束后还原', async () => {
+  it('仅离屏副本切到 paper 主题，主页面始终保持原色', async () => {
     let themeDuringExport = ''
-    toPng.mockImplementationOnce(async () => {
+    toPng.mockImplementationOnce(async (el) => {
+      expect(el.closest('[data-theme]')?.getAttribute('data-theme')).toBe('paper')
       themeDuringExport = document.documentElement.dataset.theme ?? ''
       return 'data:image/png;base64,AAAA'
     })
 
     await exportPng(document.createElement('div'), 'test.png')
 
-    expect(themeDuringExport).toBe('paper')
+    expect(themeDuringExport).toBe('aurora')
     expect(document.documentElement.dataset.theme).toBe('aurora')
   })
 
@@ -57,10 +58,14 @@ describe('exportPng', () => {
     spy.mockRestore()
   })
 
-  it('导出的是传入的那个元素', async () => {
+  it('只克隆传入画布，结束后释放副本', async () => {
     const el = document.createElement('section')
+    el.textContent = '当前画布'
     await exportPng(el, 'x.png')
-    expect(toPng.mock.calls[0][0]).toBe(el)
+    const copy = toPng.mock.calls[0][0]
+    expect(copy).not.toBe(el)
+    expect(copy.textContent).toBe('当前画布')
+    expect(copy.isConnected).toBe(false)
   })
 
   it('导出卡住时会超时报错，并且照样还原主题', async () => {
@@ -92,4 +97,60 @@ describe('exportPng', () => {
     expect(document.documentElement.dataset.theme).toBe('aurora')
     raf.mockRestore()
   })
+})
+
+it('超时后即使截图成功也不下载', async () => {
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  try {
+    let finish!: (value: string) => void
+    toPng.mockImplementationOnce(() => new Promise<string>((resolve) => {
+      finish = resolve
+    }))
+    await expect(exportPng(document.createElement('div'), 'late.png', { timeoutMs: 70 })).rejects.toThrow(/超时/)
+    finish('data:image/png;base64,AAAA')
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(click).not.toHaveBeenCalled()
+  }
+  finally {
+    click.mockRestore()
+  }
+})
+
+it('导出时在实际路径上保留透明填充、描边和箭头颜色', async () => {
+  const el = document.createElement('section')
+  el.innerHTML = '<svg><path style="fill:none;stroke:blue"></path><path style="fill:red"></path></svg>'
+  toPng.mockClear()
+  await exportPng(el, 'x.png', { preview: true })
+  const paths = toPng.mock.calls[0][0].querySelectorAll('path')
+  expect(paths[0].getAttribute('fill')).toBe('none')
+  expect(paths[0].getAttribute('stroke')).toBeTruthy()
+  expect(paths[1].getAttribute('fill')).toBeTruthy()
+})
+
+it.each(['aurora', 'paper'] as const)('导出 %s 带标题与步骤结论，仅出现在离屏副本', async (theme) => {
+  const el = document.createElement('section')
+  el.textContent = '画布'
+  const caption = { title: 'p1.toString()', conclusion: '第 3 步 · 在 Object.prototype 命中 toString' }
+  toPng.mockImplementationOnce(async (frame) => {
+    expect(frame.textContent).toBe(`${caption.title}画布${caption.conclusion}`)
+    expect(frame.closest('[data-theme]')?.getAttribute('data-theme')).toBe(theme)
+    return 'data:image/png;base64,AAAA'
+  })
+  await exportPng(el, 'a.png', { theme, caption, preview: true })
+  expect(el.textContent).toBe('画布')
+  expect(document.querySelector('.export-host')).toBeNull()
+})
+
+it('取消过期预览立即释放副本，迟到结果不再生效', async () => {
+  const controller = new AbortController()
+  let resolve!: (value: string) => void
+  toPng.mockImplementationOnce(() => new Promise<string>((done) => {
+    resolve = done
+  }))
+  const task = exportPng(document.createElement('div'), 'late.png', { preview: true, signal: controller.signal })
+  await vi.waitFor(() => expect(resolve).toBeTypeOf('function'))
+  controller.abort()
+  expect(document.querySelector('.export-host')).toBeNull()
+  resolve('data:image/png;base64,AAAA')
+  await expect(task).rejects.toMatchObject({ name: 'AbortError' })
 })

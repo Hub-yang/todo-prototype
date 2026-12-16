@@ -114,3 +114,22 @@ describe('usePlayer', () => {
     expect(usePlayer(ref(scene), { initialStep: -3 }).step.value).toBe(0)
   })
 })
+
+it('切换课程后取消当前动画并重置查找进度', async () => {
+  vi.useFakeTimers()
+  try {
+    const current = ref(scene)
+    const p = usePlayer(current)
+    p.togglePlay()
+    vi.advanceTimersByTime(2400)
+    expect(p.step.value).toBe(1)
+    current.value = { ...scene, id: 'other' }
+    await nextTick()
+    expect(p.playing.value).toBe(false)
+    expect(p.progress.value).toBe(0)
+    expect(vi.getTimerCount()).toBe(0)
+  }
+  finally {
+    vi.useRealTimers()
+  }
+})
