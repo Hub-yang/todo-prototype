@@ -41,11 +41,7 @@ onBeforeUnmount(lab.leave)
     :status="status"
     :allow-export="lab.canExport.value"
     @step="step = $event"
-    @custom="
-      (q) => {
-        if (lastSuccess) lastSuccess = { ...lastSuccess, query: q }
-      }
-    "
+    @custom="lab.selectQuery"
   >
     <template #editor="{ line, column, statement }">
       <ExperimentEditor

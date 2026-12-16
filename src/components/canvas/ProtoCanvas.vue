@@ -286,6 +286,22 @@ function targetHandleOf(source: string, target: string) {
   return 't-top'
 }
 
+function pairKey({ source, target }: GraphState['edges'][number]) {
+  return source < target ? `${source}:${target}` : `${target}:${source}`
+}
+const sharedPairs = computed(() => {
+  const seen = new Set<string>()
+  const shared = new Set<string>()
+  if (props.observed) {
+    for (const edge of props.graph.edges) {
+      const key = pairKey(edge)
+      if (seen.has(key))
+        shared.add(key)
+      seen.add(key)
+    }
+  }
+  return shared
+})
 const edges = computed<Edge[]>(() => props.graph.edges.map((edge) => {
   const label = edge.kind === 'proto'
     ? '[[Prototype]]'
@@ -300,6 +316,7 @@ const edges = computed<Edge[]>(() => props.graph.edges.map((edge) => {
     targetHandle: props.mode || props.observed ? 'in' : targetHandleOf(edge.source, edge.target),
     data: {
       kind: edge.kind,
+      shared: sharedPairs.value.has(pairKey(edge)),
       flowing: props.flowingEdges.includes(edge.id),
       highlighted: props.highlightedEdges.includes(edge.id),
       dimmed: props.dimmedNodes.includes(edge.source) || props.dimmedNodes.includes(edge.target),

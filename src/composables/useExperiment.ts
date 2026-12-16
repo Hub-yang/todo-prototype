@@ -12,6 +12,7 @@ export interface Snapshot {
   source: string
   record: Trace
   query: Query
+  automatic?: boolean
 }
 export type Status = 'idle' | 'dirty' | 'running' | 'cancelled' | 'error' | 'success'
 export function useExperiment(session: Session) {
@@ -59,6 +60,10 @@ export function useExperiment(session: Session) {
     publish(value)
     return true
   }
+  function selectQuery(query: Query) {
+    if (lastSuccess.value)
+      lastSuccess.value = { ...lastSuccess.value, query, automatic: false }
+  }
   async function run() {
     stop()
     const id = ++ticket
@@ -78,9 +83,12 @@ export function useExperiment(session: Session) {
       const record = decodeTrace(result.value)
       const history = createHistory(record)
       const last = history.at(history.length - 1)
-      const prev = lastSuccess.value?.query
-      const query = prev && !prev.objectId && startId(last, prev) ? prev : defaultQuery(last)
-      publish({ source, record, query })
+      const prev = lastSuccess.value?.automatic ? undefined : lastSuccess.value?.query
+      // 对象编号和 Symbol 序号只在一次运行内有意义。
+      const pinned = prev && !prev.objectId && !prev.key.startsWith('@symbol:') && startId(last, prev)
+      const hint = record.suggestion
+      const suggested = hint && startId(last, hint) ? hint : defaultQuery(last)
+      publish({ source, record, query: pinned ? prev : suggested, automatic: !pinned })
     }
     catch {
       diagnostic.value = { error: 'protocol', message: '记录损坏，请重新运行' }
@@ -105,6 +113,7 @@ export function useExperiment(session: Session) {
     stop,
     edit,
     loadCase,
+    selectQuery,
     leave,
   }
 }

@@ -147,6 +147,7 @@
   mask-image: linear-gradient(to right, transparent, var(--text) 6px, var(--text) calc(100% - 6px), transparent);
 }
 .queries [data-query] { max-width: 100%; }
+.queries [data-query] span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .queries [data-custom]:first-child { max-width: calc(100% - 104px); }
 .queries [data-custom] { max-width: 46%; }
 .queries [data-custom] code { overflow: hidden; text-overflow: ellipsis; }
@@ -199,6 +200,7 @@
 }
 .observed [data-fork],.observed .empty-lab button{border:1px solid var(--wire);background:var(--soft);color:var(--tone);margin:4px 14px;font-size:13px;min-height:38px}
 .empty-lab{padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;height:100%;overflow:auto;overflow-wrap:anywhere;text-align:center}
+.lab-logs { margin-top: 8px; text-align: left; font: 13px/1.6 var(--mono); color: var(--tone); white-space: pre-wrap; }
 .empty-lab strong{font-size:17px}
 .empty-lab p{color:var(--dim);margin:12px auto;max-width:24em}
 .observed dialog.drawer{background:var(--panel);color:var(--text);flex-direction:column;margin:0;width:min(100%,460px);max-width:100%;max-height:100dvh;height:100dvh;overflow:auto;padding-block:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
@@ -259,6 +261,7 @@
 .observed .bar select { flex: none; }
 .observed .bar .hidden-count { color: var(--dim); font-size: 11px; }
 .observed .status > span { display: inline-flex; align-items: center; gap: 4px; }
+.observed .status [data-follow] { flex: none; color: var(--tone); background: var(--soft); font-size: 12px; }
 .observed .status button { padding: 0 5px; min-height: 24px; }
 .segments { align-items: center; }
 .segments span { font: 11px var(--mono); color: var(--dim); white-space: nowrap; }

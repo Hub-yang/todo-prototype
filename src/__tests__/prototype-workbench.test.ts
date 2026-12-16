@@ -90,3 +90,62 @@ it('空实验只提供可用操作，编辑代码后可以直接输入', async (
     w.unmount()
   }
 })
+
+it('链尾不能成为自选查询的对象', async () => {
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/examples/:id', component: Examples }] })
+  await router.push('/examples/01')
+  const w = mount(App, { global: { plugins: [router], stubs: { ProtoCanvas: true } } })
+  await w.get('[data-custom]').trigger('click')
+  expect(w.find('.query-form option[value="null"]:not(:disabled)').exists()).toBe(false)
+  w.unmount()
+})
+
+async function experiment(code: string, start = '', key = '') {
+  const { trace } = await import('../runtime/trace')
+  const { default: TraceBoard } = await import('../components/TraceBoard.vue')
+  const r = await trace(code)
+  if ('error' in r)
+    throw new Error(r.message)
+  const record = decodeTrace(r.value)
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/lab', component: Lab }] })
+  await router.push('/lab')
+  return mount(TraceBoard, {
+    props: { lab: true, title: '自由实验', record, source: code, step: record.events.length - 1, query: { start, key } },
+    global: { plugins: [router], stubs: { ProtoCanvas: true } },
+  })
+}
+it('无节点仍展示显式日志，只写属性提示读取值', async () => {
+  const w = await experiment('console.log(Object.getPrototypeOf({})===Object.prototype)')
+  expect(w.get('.empty-lab').text()).toContain('true')
+  w.unmount()
+  const setter = await experiment('const a={set x(v){}}', 'a', 'x')
+  expect(setter.get('[data-result]').text()).toContain('undefined')
+  setter.unmount()
+})
+it('从子对象选继承的同名 Symbol，保留查找起点', async () => {
+  const w = await experiment('const k=Symbol("x"),j=Symbol("x");const a={[k]:1,[j]:2};const o=Object.create(a)', 'o')
+  await w.get('[data-custom]').trigger('click')
+  const option = w.findAll('.query-form button').find(b => b.text().includes('Symbol(x)#2'))
+  expect(option).toBeDefined()
+  await option!.trigger('click')
+  expect(w.get('[data-custom]').text()).toContain('o[Symbol(x)#2]')
+  expect(w.get('[data-result]').text()).toContain('命中 · 2')
+  w.unmount()
+})
+it('搜索链尾只定位，不把 null 设为查询起点', async () => {
+  const w = await experiment('const a={x:1}', 'a', 'x')
+  await w.get('[data-do=search]').trigger('click')
+  await w.findAll('[data-hit]').find(b => b.text() === 'null')!.trigger('click')
+  expect(w.find('dialog').exists()).toBe(false)
+  expect(w.get('[data-custom]').text()).toContain('a.x')
+  w.unmount()
+})
+it('未绑定的读取仅提示结果未记录，赋值后显示实际结果', async () => {
+  const w = await experiment('const obj={get x(){return 7}};obj.x;const v=obj.x', 'obj', 'x')
+  expect(w.get('.px-info').text()).toContain('v = 7')
+  await w.get('[data-prev]').trigger('click')
+  expect(w.get('.px-info').text()).toContain('结果未记录')
+  await w.get('[data-prev]').trigger('click')
+  expect(w.get('.px-info').text()).not.toContain('结果未记录')
+  w.unmount()
+})

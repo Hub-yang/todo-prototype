@@ -50,7 +50,6 @@ export function useTracePlayer(history: Readonly<Ref<History>>, query: Readonly<
   }
   watch(history, () => jump(last()), { flush: 'sync' })
   watch([query, frameIndex, reduced], resetProbe, { flush: 'sync' })
-  watch(query, () => steps.stop(), { flush: 'sync' })
   useEventListener(document, 'visibilitychange', () => {
     if (document.hidden)
       pause()

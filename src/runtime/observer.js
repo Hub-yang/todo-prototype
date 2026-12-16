@@ -8,11 +8,14 @@ const __protoLab = (() => {
   const denied = function Function() {
     throw new RangeError('DynamicCode')
   }
-  denied.prototype = Function.prototype
+  // 替代函数仍需保持原生构造器可观察的长度和只读 prototype。
+  Object.defineProperty(denied, 'length', { value: Function.length })
+  Object.defineProperty(denied, 'prototype', { value: Function.prototype, writable: false })
   Object.defineProperty(denied.prototype, 'constructor', { value: denied })
   globalThis.Function = denied
   globalThis.Proxy = undefined
   Reflect.deleteProperty(globalThis, 'eval')
+  const hasInstance = Symbol.hasInstance
   const objectProto = Object.prototype
   const arrayProto = Array.prototype
   const has = Object.hasOwn
@@ -139,7 +142,7 @@ const __protoLab = (() => {
     if (value !== null && ['object', 'function'].includes(typeof value))
       return typeof value === 'function' ? 'ƒ' : '{…}'
     return typeof value === 'string'
-      ? encode(value.slice(0, 80))
+      ? value.length > 80 ? `${encode(value.slice(0, 80))}…（长度 ${value.length}）` : encode(value)
       : String(value) + (typeof value === 'bigint' ? 'n' : '')
   }
   function log(...args) {
@@ -151,7 +154,7 @@ const __protoLab = (() => {
     budget += encode(entry).length
     append(logs, entry)
   }
-  function frame(line, end, column, startOffset, endOffset, additions) {
+  function frame(line, end, column, startOffset, endOffset, additions, unboundRead) {
     checkObserver()
     for (const [name, read] of additions) roots.set(name, read)
     const bindings = []
@@ -214,7 +217,11 @@ const __protoLab = (() => {
       let reusable = !!builtin
       for (const k of allKeys) {
         const d = ds[k]
-        const key = typeof k === 'symbol' ? `@symbol:${repr(k)}` : k.startsWith('@') ? `@string:${k}` : k
+        const key = k === hasInstance
+          ? '@symbol:Symbol.hasInstance'
+          : typeof k === 'symbol'
+            ? `@symbol:${repr(k)}`
+            : k === '' ? '@empty' : k.startsWith('@') ? `@string:${k}` : k
         const data = has(d, 'value')
         const v = data ? d.value : undefined
         const row = {
@@ -223,7 +230,7 @@ const __protoLab = (() => {
           kind: data ? 'data' : 'accessor',
           value: data
             ? repr(v)
-            : [has(d, 'get') && d.get ? 'get' : '', has(d, 'set') && d.set ? 'set' : ''].join(' ').trim(),
+            : [has(d, 'get') && d.get ? 'get' : '', has(d, 'set') && d.set ? 'set' : ''].join(' ').trim() || '无 getter',
           enumerable: d.enumerable,
           writable: data ? d.writable : undefined,
         }
@@ -269,6 +276,7 @@ const __protoLab = (() => {
       column,
       startOffset,
       endOffset,
+      unboundRead,
       bindings,
       nodes,
       edges: intern('edges', edges),
@@ -279,6 +287,6 @@ const __protoLab = (() => {
       throw new RangeError('TraceLimit')
     append(events, entry)
   }
-  return { frame, log, finish: () => encode({ version: 1, pool, events, logs }) }
+  return { frame, log, finish: suggestion => encode({ version: 1, pool, events, logs, suggestion }) }
 })()
 globalThis.console = Object.freeze({ log: __protoLab.log })

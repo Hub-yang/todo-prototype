@@ -108,3 +108,15 @@ it('同行 prototype 标签位于两排卡片之间，给上排留出半个标�
   expect(edge.label!.y - 12).toBeGreaterThanOrEqual(120)
   expect(edge.label!.y + 12).toBeLessThan(166)
 })
+
+it('同一对端点的三种关系独立出入，横竖布局都能区分', () => {
+  const a = { x: 0, y: 166, width: 246, height: 100 }
+  for (const b of [{ ...a, y: 0 }, { ...a, x: 300 }]) {
+    const targets = [
+      lessonWire(a, b, 'proto', false, false, true).start,
+      lessonWire(a, b, 'prototype', false, false, true).start,
+      lessonWire(b, a, 'constructor', false, false, true).end,
+    ]
+    expect(new Set(targets.map(p => a.x === b.x ? p.x : p.y)).size).toBe(3)
+  }
+})

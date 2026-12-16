@@ -23,7 +23,7 @@ const props = defineProps<{
   targetY: number
   sourcePosition: Position
   targetPosition: Position
-  data: { kind: EdgeKind, flowing: boolean, dimmed: boolean, highlighted?: boolean, label?: string, particles?: boolean, index?: number }
+  data: { kind: EdgeKind, shared?: boolean, flowing: boolean, dimmed: boolean, highlighted?: boolean, label?: string, particles?: boolean, index?: number }
   sourceNode?: EdgeNode
   targetNode?: EdgeNode
 }>()
@@ -35,7 +35,7 @@ const line = computed(() => {
   if (a?.data?.card && b?.data?.card)
     return wire({ ...a.data.card, ...a.position }, { ...b.data.card, ...b.position }, props.data.kind)
   if (a?.data?.lesson && a.dimensions?.width && b?.dimensions?.width)
-    return lessonWire({ ...a.position, ...a.dimensions }, { ...b.position, ...b.dimensions }, props.data.kind, !!a.data.compact, a.data.tight)
+    return lessonWire({ ...a.position, ...a.dimensions }, { ...b.position, ...b.dimensions }, props.data.kind, !!a.data.compact, a.data.tight, props.data.shared)
   return undefined
 })
 const path = computed(() => getSmoothStepPath({
@@ -124,7 +124,7 @@ const head = computed(() => ({
   <g
     data-edge :data-kind="data.kind" :data-flowing="String(!!data.flowing)"
     :data-dimmed="String(!!data.dimmed)" :data-highlighted="String(!!data.highlighted)"
-    class="proto-edge" :class="{ reached: data.highlighted, traced: fraction > 0, dense: sourceNode?.data?.card?.mode === 'map' }"
+    class="proto-edge" :class="{ shared: data.shared, reached: data.highlighted, traced: fraction > 0, dense: sourceNode?.data?.card?.mode === 'map' }"
   >
     <BaseEdge :id="id" :path="route" />
     <path v-if="fraction > 0" class="beam" :d="route" pathLength="1" :stroke-dasharray="`${fraction} 1`" />
@@ -154,7 +154,7 @@ const head = computed(() => ({
 [data-kind=prototype] { --color: var(--edge-prototype); }
 [data-kind=constructor] { --color: var(--edge-constructor); }
 .proto-edge[data-dimmed=true] { opacity: var(--focus-dim); }
-.proto-edge:not(.dense)[data-kind=proto]:not(.reached,.traced) { color: var(--wire); }
+.proto-edge:not(.dense,.shared)[data-kind=proto]:not(.reached,.traced) { color: var(--wire); }
 .proto-edge :deep(.vue-flow__edge-path) { stroke: currentColor; stroke-width: 1.5; opacity: .68; }
 .proto-edge.dense :deep(.vue-flow__edge-path) { stroke-width: 1.3; opacity: .55; }
 [data-tip] { fill: currentColor; }

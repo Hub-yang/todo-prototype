@@ -86,3 +86,29 @@ it('分支 var 进入顶层，嵌套函数和块级 let 保持局部', async () 
   )
   expect(data.events[0].bindings.map(b => b.name)).toEqual(['obj'])
 })
+
+it('验证 Function 的长度、原型描述符和构造器身份与原生一致', async () => {
+  const data = await record(`const F = Function
+    const orig = F.prototype
+    F.prototype = {}
+    const result = [F.length, Object.getOwnPropertyDescriptor(F, 'prototype').writable,
+      F.prototype === orig, Object.getPrototypeOf(F) === orig, orig.constructor === F].join(',')`)
+  expect(data.events.at(-1)?.bindings.at(-1)?.value).toBe('"1,false,true,true,true"')
+  expect(await trace('"use strict";const F=Function;F.prototype={}')).toMatchObject({ error: 'runtime' })
+  expect(await trace('const F=Function;F("return 42")')).toHaveProperty('error')
+})
+
+it('传递查询建议不重复调用 getter，拒绝非法记录', async () => {
+  const data = await record('let n=0;const p={get x(){return ++n}};const obj=Object.create(p);const v=obj.x')
+  expect(data.suggestion).toEqual({ start: 'obj', key: 'x' })
+  expect(data.events.at(-1)?.bindings[0].value).toBe('1')
+  expect(() => decodeTrace(JSON.stringify({ ...data, suggestion: { start: 'obj', key: 1 } }))).toThrow()
+})
+it('截断字符串有长度提示，缺少 getter 的属性也有读值说明', async () => {
+  const t = await record('const a={set x(v){},s:"x".repeat(94)};Object.defineProperty(a,"y",{get:undefined})')
+  const node = t.pool[t.events.at(-1)!.nodes[0]]
+  if (Array.isArray(node))
+    throw new TypeError('预期节点记录，实际为边列表')
+  expect(node.props.find(p => p.key === 's')?.value).toContain('94')
+  expect(node.props.find(p => p.key === 'y')?.value).toContain('无 getter')
+})

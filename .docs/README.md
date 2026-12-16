@@ -4,6 +4,7 @@
 
 | 要处理的事 | 先看哪里 | 需要核对什么 |
 |---|---|---|
+| 核对案例讲解与实验查询 | [教学修正计划](plans/2026-12-16-teaching-correctness.md)、[复验及截图](reviews/2026-12-16-teaching-correctness.md) | 核对旧步骤编号、自动跟随、记录与路径的区别，防止教学和回放不一致 |
 | 接续原型链自由实验 | [已确认规格](specs/2026-12-16-prototype-workbench.md)、[七批实施计划](plans/2026-12-16-prototype-workbench.md)、[独立预研](reviews/2026-12-16-prototype-lab.md) | 看[七批验收](reviews/2026-12-16-prototype-workbench.md)，核对生成数据、隔离、回放、旧链接和待验边界 |
 | 复查工作台 UI | [20 项走查](reviews/2026-12-16-ui-audit.md)、[修复计划](plans/2026-12-16-ui-audit-fixes.md)、[逐项复验](reviews/2026-12-16-ui-audit-fixes.md) | 核对小屏阅读、搜索定位、回放与真机待验范围 |
 | 验收 H 版细节 | [优化计划](plans/2026-12-16-h-polish.md)、[走查与复验](reviews/2026-12-16-h-polish.md) | 课程连线、视口恢复、键盘与 PNG |

@@ -10,10 +10,15 @@ import item08 from './08-dictionary'
 
 export interface ExampleQuery extends Query {
   id: string
+  label?: string
   expected?: string
   note?: string
 }
 export interface KeyStep {
+  // 新增步骤可插在中间，外部链接始终使用原有编号。
+  linkStep?: number
+  query?: string
+  results?: string[]
   index: number
   line: number
   name: string

@@ -27,7 +27,7 @@ it('a B A 编辑与迟到失败不会覆盖最后一次成功', async () => {
   queue[1]({ error: 'timeout', message: 'late' })
   queue[0]({ value: raw['01-base'] })
   await Promise.all([a, b, c])
-  expect(lab.lastSuccess.value?.query.start).toBe('Cat')
+  expect(lab.lastSuccess.value?.query).toEqual({ start: 'after', key: 'voice' })
   expect(lab.canExport.value).toBe(true)
   lab.edit('C')
   expect(lab.canExport.value).toBe(false)
@@ -55,4 +55,22 @@ it('首次错误、切换对照保护、停止、离开与无图', async () => {
   expect(lab.canExport.value).toBe(false)
   lab.leave()
   expect(session.dispose).toHaveBeenCalled()
+})
+
+it('默认跟随明确读取，保留手选的普通键，不沿用上一轮 Symbol 身份', async () => {
+  const { lab, queue } = setup()
+  const data = decodeTrace(raw['01-base'])
+  async function run(key: string) {
+    lab.edit(key)
+    const done = lab.run()
+    queue.shift()!({ value: JSON.stringify({ ...data, suggestion: { start: 'obj', key } }) })
+    await done
+    return lab.lastSuccess.value!.query
+  }
+  expect(await run('x')).toEqual({ start: 'obj', key: 'x' })
+  expect(await run('y')).toEqual({ start: 'obj', key: 'y' })
+  lab.selectQuery({ start: 'base', key: 'x' })
+  expect(await run('z')).toEqual({ start: 'base', key: 'x' })
+  lab.selectQuery({ start: 'base', key: '@symbol:Symbol(x)#1' })
+  expect(await run('z')).toEqual({ start: 'obj', key: 'z' })
 })

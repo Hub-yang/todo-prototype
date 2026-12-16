@@ -21,7 +21,7 @@ const shortTitles: Record<string, string> = {
 const variantLabels: Record<string, string> = { '普通构造': '构造', '尝试 new 箭头': '箭头', '接上原型': '原型', '只用 call': 'call' }
 const base = location.href
 const router = useRouter()
-const { item, variant, query, selection, changeVariant, syncStep } = useExample()
+const { item, variant, query, selection, index, sessionPath, changeVariant, syncStep, selectQuery } = useExample()
 const records: Record<string, string> = raw
 const data = computed(() => decodeTrace(records[`${item.value.id}-${variant.value.id}`]))
 function navigate(id: string, close: () => void) {
@@ -54,12 +54,14 @@ function fork(selected?: Query, force = false) {
     :steps="variant.steps"
     :queries="variant.queries"
     :query="query"
-    :step="selection.step - 1"
+    :step="index"
+    :pinned="selection.pinned"
     :notice="selection.notice"
+    :session-path="sessionPath"
     :link="buildExampleLink(selection, base)"
     @step="syncStep"
     @dismiss="selection.notice = undefined"
-    @query="selection.q = $event"
+    @query="selectQuery"
   >
     <template #fork="{ close, activeQuery }">
       <button

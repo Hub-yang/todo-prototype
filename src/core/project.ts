@@ -33,6 +33,9 @@ export function project(
     visible.clear()
   }
   add(focusId)
+  // 自有 prototype 的引用是讲解对象，但不算一次沿原型链的查找。
+  if (mode === 'path' && path.length === 1 && answer.row?.key === 'prototype' && answer.row.refTo)
+    add(answer.row.refTo)
   if (mode === 'context') {
     for (const b of frame.bindings) {
       if (b.refTo)

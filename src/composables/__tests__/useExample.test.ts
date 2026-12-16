@@ -5,7 +5,7 @@ import ExampleWorkbench from '../../components/ExampleWorkbench.vue'
 import { parseExample } from '../useExample'
 
 it('直达案例，默认结论', () => {
-  expect(parseExample('01', {})).toMatchObject({ id: '01', step: 5, q: 'x' })
+  expect(parseExample('01', {})).toMatchObject({ id: '01', step: 5, q: 'missing' })
   expect(parseExample('04', { step: '3', q: 'after' })).toMatchObject({ step: 3, q: 'after' })
   expect(parseExample('05', { variant: 'call' }).step).toBe(2)
 })
@@ -47,7 +47,7 @@ it('播放中版本对照使用当前画面，不连续写入地址', async () =
   await router.push('/examples/05')
   const w = mount(ExampleWorkbench, { global: { plugins: [router], stubs: { ProtoCanvas: true } } })
   await w.get('[data-play]').trigger('click')
-  expect(w.get('[data-progress]').text()).toBe('1 / 5')
+  expect(w.get('[data-progress]').text()).toBe('1 / 7')
   expect(router.currentRoute.value.fullPath).toBe('/examples/05')
   await w.get('select').setValue('call')
   await flushPromises()
@@ -65,6 +65,12 @@ it('无效案例首次手动跳步后，地址恢复到实际案例', async () =
   await w.get('[data-prev]').trigger('click')
   await flushPromises()
   expect(router.currentRoute.value.path).toBe('/examples/01')
-  expect(router.currentRoute.value.query.step).toBe('4')
+  expect(router.currentRoute.value.query.step).toBe('7')
   w.unmount()
+})
+
+it('跟随讲解时按关键帧选择查询，显式链接可以固定不同的查询', () => {
+  expect(parseExample('06', {})).toMatchObject({ q: 'plus', pinned: false })
+  expect(parseExample('06', { step: '3' })).toMatchObject({ q: 'kind' })
+  expect(parseExample('06', { step: '4', q: 'kind' })).toMatchObject({ q: 'kind', pinned: true })
 })

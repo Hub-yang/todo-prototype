@@ -86,3 +86,47 @@ it('逐帧查询往返后跟求解一致', () => {
     }
   }
 })
+
+it('新增关键帧保留旧链接对应的教学语句，查询和结果绑定存在', () => {
+  const legacy = [
+    [1, 2, 3, 4, 7],
+    [1, 3, 7],
+    [1, 3],
+    [3, 4, 6, 7, 8],
+    [2, 3, 4, 5, 9],
+    [3, 5, 6, 7, 9],
+    [3, 5],
+    [2, 4, 5, 6],
+    [1, 3, 4, 6],
+    [3, 5, 7, 9],
+  ]
+  for (const item of definitions) {
+    for (const v of item.variants) {
+      const ids = v.steps.map((s, i) => s.linkStep ?? i + 1)
+      const { frame } = fixture(`${item.id}-${v.id}`)
+      expect(new Set(ids).size).toBe(ids.length)
+      legacy.shift()!.forEach((line, i) => expect(v.steps[ids.indexOf(i + 1)].line).toBe(line))
+      for (const step of v.steps) {
+        const f = frame(step.index + 1)
+        const query = v.queries.find(q => q.id === step.query)
+        expect(query, item.id + step.name).toBeDefined()
+        expect(lookup(f, query!).status, item.id + step.name).not.toBe('absent')
+        for (const name of step.results ?? [])
+          expect(f.bindings.some(b => b.name === name), name).toBe(true)
+      }
+    }
+  }
+  expect(legacy).toHaveLength(0)
+})
+
+it('读取、遮蔽与删除各自落到发生的语句', () => {
+  const steps = (id: string) => definitions.find(c => c.id === id)!.variants[0].steps
+  expect(steps('01').slice(-3).map(s => s.query)).toEqual(['x', 'y', 'missing'])
+  expect(steps('03')[2].results).toContain('second')
+  expect(steps('04')[3].query).toBe('after')
+  expect(steps('05').map(s => s.line)).toContain(8)
+  expect(steps('07')[2].query).toBe('fp')
+  expect(steps('08')[1].results).toEqual(['own', 'exists'])
+  expect(steps('08')[2].results).toEqual(['ordinary', 'bare'])
+  expect(fixture('08-base').val('bare')).toBe('false')
+})

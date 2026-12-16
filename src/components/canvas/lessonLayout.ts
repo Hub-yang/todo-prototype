@@ -94,24 +94,26 @@ function rounded(points: Point[]) {
 }
 
 /** 端口以实际卡片边界为准。跨行时走预留通道，双向引用错开出入点。 */
-export function lessonWire(a: Box, b: Box, kind: EdgeKind, compact: boolean, tight = false) {
+export function lessonWire(a: Box, b: Box, kind: EdgeKind, compact: boolean, tight = false, shared = false) {
   const { row, pitch, gap } = metrics(compact, tight)
   const right = a.x < b.x
   const down = a.y < b.y
   const gapY = down ? b.y - a.y - a.height : a.y - b.y - b.height
   const gapX = right ? b.x - a.x - a.width : a.x - b.x - b.width
   // 两张卡片仍有纵向重叠时，上下端口会折回卡片内部。
+  // 同对端点可同时有内部原型、prototype 和反向 constructor 三条关系。
+  const offset = shared ? { proto: 0, prototype: -16, constructor: 16 }[kind] : 0
   const horizontal = gapX > 5 && gapY < 20
   let points: Point[]
   let label: Point | undefined
   if (horizontal) {
-    const lane = kind === 'prototype' ? -8 : 8
+    const lane = shared ? offset : kind === 'prototype' ? -8 : 8
     const offsetY = Math.min(a.height, b.height) / 2 + lane
     const start = { x: right ? a.x + a.width + 2 : a.x - 2, y: a.y + offsetY }
     const end = { x: right ? b.x - 3 : b.x + b.width + 3, y: b.y + offsetY }
     const top = Math.min(a.y, b.y)
     label = { x: (start.x + end.x) / 2, y: top - (kind === 'prototype' ? gap : 16) }
-    const offset = top - gap
+    const detour = top - gap
     const dir = right ? 1 : -1
     if (Math.abs(a.x - b.x) > pitch * 1.5) {
       const x1 = start.x + dir * 12
@@ -119,8 +121,8 @@ export function lessonWire(a: Box, b: Box, kind: EdgeKind, compact: boolean, tig
       points = [
         start,
         { x: x1, y: start.y },
-        { x: x1, y: offset },
-        { x: x2, y: offset },
+        { x: x1, y: detour },
+        { x: x2, y: detour },
         { x: x2, y: end.y },
         end,
       ]
@@ -136,10 +138,10 @@ export function lessonWire(a: Box, b: Box, kind: EdgeKind, compact: boolean, tig
     }
   }
   else {
-    const start = { x: a.x + a.width / 2, y: down ? a.y + a.height + 5 : a.y - 2 }
+    const start = { x: a.x + a.width / 2 + offset, y: down ? a.y + a.height + 5 : a.y - 2 }
     const skip = Math.abs(a.y - b.y) > row * 1.5
     const side = Math.sign(a.x - b.x) || (skip ? 1 : 0)
-    const end = { x: b.x + b.width * (0.5 + side * 0.24), y: down ? b.y - 3 : b.y + b.height + 7 }
+    const end = { x: b.x + b.width * (0.5 + side * 0.24) + offset, y: down ? b.y - 3 : b.y + b.height + 7 }
     // 相邻两行都要绕过中间层时，错开外侧纵向通道和横向回折点。
     const stagger = tight && skip ? (Math.round(a.y / row) % 2 ? -6 : 6) : 0
     const mid = down ? Math.max(start.y + 1, end.y - gap + 3) : (start.y + end.y) / 2

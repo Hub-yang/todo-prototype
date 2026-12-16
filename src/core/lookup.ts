@@ -11,7 +11,7 @@ export interface Query {
   result?: string
 }
 export interface Answer extends LookupResult {
-  status: 'absent' | 'hit' | 'missing' | 'waiting'
+  status: 'absent' | 'null' | 'undefined' | 'primitive' | 'hit' | 'missing' | 'waiting'
   row?: PropRow
   recorded: string
 }
@@ -21,7 +21,17 @@ export function startId(frame: FrameView, q: Query) {
 export function lookup(frame: FrameView, q: Query): Answer {
   const id = startId(frame, q)
   const { graph, bindings } = frame
-  const exists = id && graph.nodes.some(n => n.id === id)
+  const exists = id && id !== 'null' && graph.nodes.some(n => n.id === id)
+  const binding = !q.objectId && bindings.find(b => b.name === q.start)
+  function unavailable(): Answer['status'] {
+    if (id === 'null')
+      return 'null'
+    if (!binding || binding.refTo)
+      return 'absent'
+    if (binding.value === 'null' || binding.value === 'undefined')
+      return binding.value
+    return 'primitive'
+  }
   const path = resolveLookup(graph, exists && q.key ? id : '', q.key)
   const row = graph.nodes.find(n => n.id === path.hitNodeId)?.props.find(p => p.key === q.key)
   const recorded = bindings.find(b => b.name === q.result)?.value ?? '未记录'
@@ -29,12 +39,14 @@ export function lookup(frame: FrameView, q: Query): Answer {
     ...path,
     row,
     recorded,
-    status: !exists ? 'absent' : !q.key ? 'waiting' : path.found ? 'hit' : 'missing',
+    status: !exists ? unavailable() : !q.key ? 'waiting' : path.found ? 'hit' : 'missing',
   }
 }
 export function queryLabel(q: Query) {
   const name = q.start || '选择起点'
   const key = displayKey(q.key)
+  if (q.key === '@empty')
+    return `${name}[""]`
   if (!key)
     return `${name}.属性`
   if (q.key.startsWith('@symbol:'))

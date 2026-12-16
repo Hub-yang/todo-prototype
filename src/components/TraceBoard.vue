@@ -5,11 +5,10 @@ import type { ExampleQuery, KeyStep } from '../examples/catalog'
 import { useElementSize } from '@vueuse/core'
 import { computed, defineAsyncComponent, nextTick, provide, ref, watch } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
-import { useGraphFocus } from '../composables/useGraphFocus'
 import { useTheme } from '../composables/useTheme'
 import { useTracePlayer } from '../composables/useTracePlayer'
 import { useDisplaySettings, usePlayerKeys } from '../composables/useWorkbench'
-import { graphBounds } from '../core'
+import { graphBounds, protoChain } from '../core'
 import { createHistory } from '../core/history'
 import { queryLabel, startId } from '../core/lookup'
 import { displayKey, stringKey } from '../core/observation'
@@ -29,6 +28,7 @@ import '../styles/trace.css'
 
 const props = defineProps<{
   link?: string
+  sessionPath?: string
   allowExport?: boolean
   lab?: boolean
   status?: string
@@ -38,11 +38,12 @@ const props = defineProps<{
   source: string
   steps?: KeyStep[]
   queries?: ExampleQuery[]
+  pinned?: boolean
   query: Query
   step: number
   notice?: string
 }>()
-const emit = defineEmits<{ custom: [q: Query], step: [index: number, playing: boolean], dismiss: [], query: [id: string] }>()
+const emit = defineEmits<{ custom: [q: Query], step: [index: number, playing: boolean], dismiss: [], query: [id?: string] }>()
 const CourseList = defineAsyncComponent(() => import('./CourseList.vue'))
 const screen = ref<HTMLElement>()
 const { width, height } = useElementSize(screen)
@@ -101,7 +102,10 @@ watch(
 watch([frameIndex, playing], ([i, running]) => emit('step', i, running))
 watch(
   () => props.query,
-  () => (custom.value = undefined),
+  () => {
+    if (props.lab || props.pinned)
+      custom.value = undefined
+  },
 )
 const graph = computed(() => frame.value.graph)
 const lines = computed(() => props.steps?.map(s => s.line) ?? props.record.events.map(f => f.line))
@@ -166,7 +170,7 @@ function guard() {
 }
 onBeforeRouteLeave(guard)
 onBeforeRouteUpdate((to) => {
-  if (!props.link || new URL(props.link).hash.slice(1) !== to.fullPath)
+  if (props.sessionPath !== to.fullPath)
     return guard()
 })
 watch(
@@ -183,15 +187,34 @@ const path = computed(() =>
 )
 const outcome = computed(() => {
   const { status, row } = answer.value
+  if (status === 'null' || status === 'undefined')
+    return `当前值为 ${status}，直接读取属性会抛出 TypeError`
+  if (status === 'primitive')
+    return '当前值为原始值，未追踪装箱后的原型链'
   if (status === 'absent')
     return currentQuery.value.start ? '尚未创建' : '等待选择对象'
   if (status === 'waiting')
     return '请选择属性'
-  if (moving.value)
-    return reduced.value === 'reduce' ? `第 ${hop.value + 1} 层 · ${path.value[hop.value]?.label}` : '逐层查找中'
+  if (moving.value) {
+    const here = path.value[hop.value]?.label
+    if (reduced.value === 'reduce')
+      return `第 ${hop.value + 1} 层 · ${here}`
+    return probing.value
+      ? `${here} 到 ${path.value[hop.value + 1]?.label} · ${hop.value + 1}/${answer.value.edgePath.length}`
+      : `已暂停 · ${here} · 第 ${hop.value + 1} 跳`
+  }
   if (status === 'missing')
     return '未命中 · 到达 null'
-  return (row?.kind === 'accessor' ? '访问器 · ' : '命中 · ') + row?.value
+  if (row?.key === 'constructor' && row.value === 'ƒ' && row.refTo) {
+    const target = graph.value.nodes.find(n => n.id === row.refTo)
+    if (target)
+      return `命中 · ƒ ${target.label}`
+  }
+  if (row?.kind === 'accessor') {
+    const read = row.value.startsWith('get') ? '' : ' · 读取为 undefined'
+    return `访问器 · ${row.value}${read}`
+  }
+  return `命中 · ${row?.value}`
 })
 const hasProbed = ref(false)
 watch([frameIndex, currentQuery], () => (hasProbed.value = false))
@@ -229,6 +252,13 @@ watch([currentQuery, tabsWidth], () => {
     bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2
 }, { flush: 'post' })
 
+const recorded = computed(() => {
+  const names = props.steps?.[frameIndex.value]?.results
+  return frame.value.bindings
+    .filter(b => names?.includes(b.name))
+    .map(b => `${b.name} = ${b.value}`)
+    .join(' · ')
+})
 const values = computed(() =>
   frame.value.bindings
     .filter(b => !b.refTo)
@@ -237,6 +267,7 @@ const values = computed(() =>
 )
 const details = computed(() => {
   const s = props.steps?.[frameIndex.value]
+  const unbound = props.lab && props.record.events[frameIndex.value]?.unboundRead
   return {
     title: !frame.value.line
       ? '自由实验'
@@ -244,10 +275,13 @@ const details = computed(() => {
     narration: !frame.value.line
       ? '粘贴代码后运行，或从八个案例带入完整示例。'
       : (s?.explain
-        ?? (values.value
+        ?? ((unbound && '本次读取结果未记录。将结果赋给变量即可观察。')
+          || values.value
           || (graph.value.nodes.length
             ? `${queryLabel(currentQuery.value)} · ${outcome.value}`
-            : '表达式结果未记录。将结果赋给变量即可观察。'))),
+            : frame.value.logs.length
+              ? `日志 · ${frame.value.logs.at(-1)?.join(' ')}`
+              : '表达式结果未记录。将结果赋给变量即可观察。'))),
     patch: [],
   }
 })
@@ -276,9 +310,10 @@ async function editCode() {
   await nextTick()
   screen.value?.querySelector('textarea')?.focus()
 }
-function choose(q: ExampleQuery) {
+function choose(q?: ExampleQuery) {
+  pause()
   custom.value = undefined
-  emit('query', q.id)
+  emit('query', q?.id)
 }
 async function locate(id: string) {
   pause()
@@ -293,6 +328,9 @@ function inspect(id: string, key = currentQuery.value.key) {
   const node = graph.value.nodes.find(n => n.id === id)
   if (!node)
     return
+  if (node.kind === 'null')
+    return locate(id)
+  pause()
   full.value = false
   const preset = props.queries?.find(q => q.key === key && startId(frame.value, q) === id)
   if (preset) {
@@ -306,7 +344,22 @@ function inspect(id: string, key = currentQuery.value.key) {
   nextTick(() => locate(id))
 }
 const origin = ref('')
-const { node: queryNode } = useGraphFocus(graph, origin)
+// 文本输入不能表示 Symbol 身份。沿链保留最近的同一键，点击时仍从原对象查找。
+const queryOptions = computed(() => {
+  const nodes = new Map(graph.value.nodes.map(n => [n.id, n]))
+  const seen = new Set<string>()
+  return protoChain(graph.value, origin.value).flatMap((id, i) => {
+    const node = nodes.get(id)!
+    return node.props.flatMap((row) => {
+      if (seen.has(row.key))
+        return []
+      seen.add(row.key)
+      if (i && !row.key.startsWith('@symbol:') && row.key !== '@empty')
+        return []
+      return [{ ...row, owner: i ? node.label : '' }]
+    })
+  })
+})
 const field = ref('')
 function select() {
   origin.value = startId(frame.value, currentQuery.value) ?? ''
@@ -419,7 +472,7 @@ usePlayerKeys((key) => {
           {{ outcome }}
         </p>
         <details v-if="values || frame.logs.length">
-          <summary>运行记录 · {{ answer.recorded }}</summary>
+          <summary>{{ recorded ? `本步记录 · ${recorded}` : '查看运行记录' }}</summary>
           <p>{{ values }}</p>
           <p v-for="(log, i) in frame.logs" :key="i">
             {{ log.join(' ') }}
@@ -464,10 +517,11 @@ usePlayerKeys((key) => {
             v-for="q in queries"
             :key="q.id"
             :data-query="q.id"
+            :title="queryLabel(q)"
             :aria-pressed="!custom && q === query"
             @click="choose(q)"
           >
-            {{ q.start }}.{{ q.key }}
+            <span>{{ mobile && q.label ? q.label : queryLabel(q) }}</span>
           </button>
         </div>
         <button data-custom :title="`${queryLabel(currentQuery)} · 选择起点和属性`" :aria-pressed="!!custom || lab" @click="select">
@@ -491,6 +545,9 @@ usePlayerKeys((key) => {
         </span>
         <span v-else-if="custom && link" class="notice">自选不可分享</span>
         <span>{{ result }}</span>
+        <button v-if="!lab && (pinned || custom)" data-follow title="恢复本步推荐查询" @click="choose()">
+          跟随讲解
+        </button>
         <small v-if="full && zoom < 0.55">点节点查看局部</small>
       </div>
       <div ref="target" class="px-graph">
@@ -528,6 +585,12 @@ usePlayerKeys((key) => {
                   ? `只有原始值 · ${values}`
                   : '没有可见对象')
           }}</strong>
+          <div v-if="frame.logs.length" class="lab-logs">
+            <b>运行日志</b>
+            <div v-for="(log, i) in frame.logs" :key="i">
+              {{ log.join(' ') }}
+            </div>
+          </div>
           <p>把对象或函数赋给顶层变量，运行后即可查看原型链。</p>
           <button @click="editCode">
             编辑代码
@@ -587,7 +650,7 @@ usePlayerKeys((key) => {
       <SharePanel
         v-if="panel === 'share' && link"
         :url="link"
-        :summary="`${title} · ${currentQuery.start}.${currentQuery.key} · ${outcome}`"
+        :summary="`${title} · ${queryLabel(currentQuery)} · ${outcome}`"
         hint="链接会还原案例、版本、关键帧和查询。"
       />
       <ExportButton
@@ -616,7 +679,7 @@ usePlayerKeys((key) => {
         "
       >
         <select v-model="origin" aria-label="起点">
-          <option v-for="n in graph.nodes" :key="n.id" :value="n.id">
+          <option v-for="n in graph.nodes" :key="n.id" :value="n.id" :disabled="n.kind === 'null'">
             {{ n.label }}
           </option>
         </select>
@@ -624,8 +687,8 @@ usePlayerKeys((key) => {
         <button :disabled="!origin || !field">
           查找
         </button>
-        <button v-for="p in queryNode?.props" :key="p.key" type="button" @click="inspect(origin, p.key)">
-          {{ displayKey(p.key) }} · {{ p.value }}
+        <button v-for="p in queryOptions" :key="p.key" type="button" @click="inspect(origin, p.key)">
+          {{ displayKey(p.key) }} · {{ p.value }}{{ p.owner ? ` · 来自 ${p.owner}` : '' }}
         </button>
       </form>
     </StudioDialog>

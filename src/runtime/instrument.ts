@@ -1,5 +1,7 @@
+import type { Trace } from '../core/observation'
 import type { Failure } from './engine'
 import { parse } from '@babel/parser'
+import { stringKey } from '../core/observation'
 import { limits } from './limits'
 
 interface SyntaxNode {
@@ -79,6 +81,25 @@ export interface Range {
   column: number
   extra: number
 }
+type Statement = ReturnType<typeof parse>['program']['body'][number]
+
+// 只提取源码里确定的名称，绝不为推断键或起点重复执行用户表达式。
+function suggestedRead(statement: Statement): Trace['suggestion'] {
+  const expr = statement.type === 'ExpressionStatement'
+    ? statement.expression
+    : statement.type === 'VariableDeclaration' && statement.declarations.length === 1
+      ? statement.declarations[0].init
+      : undefined
+  if (expr?.type !== 'MemberExpression' || expr.object.type !== 'Identifier')
+    return
+  const { property, computed } = expr
+  const start = expr.object.name
+  if (!computed && property.type === 'Identifier')
+    return { start, key: stringKey(property.name) }
+  if (computed && (property.type === 'StringLiteral' || property.type === 'NumericLiteral'))
+    return { start, key: stringKey(String(property.value)) }
+}
+
 export function instrument(source: string) {
   if (new TextEncoder().encode(source).length > limits.source)
     return { error: 'source', message: '代码超过 100 KiB，请缩短后再试' }
@@ -90,11 +111,15 @@ export function instrument(source: string) {
     const ranges: Range[] = []
     let code = ''
     let offset = 0
+    let suggestion: Trace['suggestion']
     for (const statement of program.body) {
       if (statement.type === 'EmptyStatement')
         continue
       if (ranges.length >= limits.frames)
         return { error: 'capacity', message: '语句超过 5000 帧，请拆分运行' }
+      const read = suggestedRead(statement)
+      suggestion = read ?? suggestion
+      const unbound = read && statement.type === 'ExpressionStatement'
       const names: string[] = []
       if (statement.type === 'VariableDeclaration') {
         for (const d of statement.declarations) {
@@ -113,7 +138,7 @@ export function instrument(source: string) {
       // 只登记新增绑定，后续读取闭包。避免重复拼接所有名字和提前读取暂时性死区。
       const readers = names.map(n => `[${JSON.stringify(n)},()=>${n}]`)
       const { start, end } = statement.loc!
-      const insert = `;__protoLab.frame(${start.line},${end.line},${start.column + 1},${statement.start},${statement.end},[${readers.join(',')}]);`
+      const insert = `;__protoLab.frame(${start.line},${end.line},${start.column + 1},${statement.start},${statement.end},[${readers.join(',')}]${unbound ? ',true' : ''});`
       ranges.push({
         line: start.line,
         start: { column: start.column + 1, offset: statement.start! },
@@ -129,7 +154,8 @@ export function instrument(source: string) {
     }
     return {
       observerName: '__protoLab',
-      code: `${code + source.slice(offset)}\n;__protoLab.finish()`,
+      suggestion,
+      code: `${code + source.slice(offset)}\n;__protoLab.finish(${JSON.stringify(suggestion) ?? ''})`,
       ranges,
     }
   }

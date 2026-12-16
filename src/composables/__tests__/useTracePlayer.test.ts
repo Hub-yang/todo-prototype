@@ -34,3 +34,22 @@ it('末帧回放、查找和切换互斥', () => {
   scope.stop()
   vi.useRealTimers()
 })
+
+it('自动切换查询时保持时间线播放，用户操作才暂停', () => {
+  vi.useFakeTimers()
+  const scope = effectScope()
+  try {
+    const h = shallowRef(createHistory(decodeTrace(records['06-base'])))
+    const q = ref({ start: 'B', key: 'kind' })
+    const p = scope.run(() => useTracePlayer(h, q))!
+    p.toggleSteps()
+    q.value = { start: 'obj', key: 'plus' }
+    expect(p.playing.value).toBe(true)
+    vi.advanceTimersByTime(1950)
+    expect(p.frameIndex.value).toBe(1)
+  }
+  finally {
+    scope.stop()
+    vi.useRealTimers()
+  }
+})

@@ -70,7 +70,7 @@ const role = computed(() =>
         :title="`${displayKey(row.key)} = ${row.value}`"
         @click="$emit('property', node.id, row.key)"
       >
-        {{ displayKey(row.key) }}<em>{{ row.value }}</em>
+        <span>{{ displayKey(row.key) }}</span><em>{{ row.value }}</em>
       </button>
       <button
         v-if="row.refTo"
@@ -135,6 +135,10 @@ const role = computed(() =>
   overflow: hidden;
   display: flex;
   font-size: 12px;
+}
+.lab-card [data-prop] button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .lab-card [data-prop] em {
   margin-left: auto;

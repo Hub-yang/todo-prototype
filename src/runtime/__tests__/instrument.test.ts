@@ -31,3 +31,10 @@ it.each([
 })
 it('定位语法错误', () =>
   expect(instrument('const 中文=1\r\nlet x=;')).toMatchObject({ error: 'syntax', line: 2, column: 7 }))
+
+it('只建议可静态确定的顶层读取，跳过动态键、赋值和函数体', () => {
+  expect(instrument('const v = obj.x')).toMatchObject({ suggestion: { start: 'obj', key: 'x' } })
+  expect(instrument('obj[""]')).toMatchObject({ suggestion: { start: 'obj', key: '@empty' } })
+  for (const text of ['let v=obj[key()]', 'child.x=2', 'function read(){return obj.x}', 'fn(obj.x)'])
+    expect(instrument(text)).not.toHaveProperty('suggestion.start')
+})

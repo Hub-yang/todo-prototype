@@ -9,6 +9,7 @@ export interface Frame {
   column: number
   startOffset: number
   endOffset: number
+  unboundRead?: boolean
   line: number
   end: number
   nodes: number[]
@@ -18,14 +19,19 @@ export interface Frame {
 }
 export interface Trace {
   version: 1
+  suggestion?: { start: string, key: string }
   pool: (ProtoNode | ProtoEdge[])[]
   events: Frame[]
   logs: string[][]
 }
 export function stringKey(name: string) {
+  if (name === '')
+    return '@empty'
   return name.startsWith('@') ? `@string:${name}` : name
 }
 export function displayKey(key: string) {
+  if (key === '@empty')
+    return '""'
   if (key.startsWith('@symbol:'))
     return `[${key.slice(8)}]`
   return key.replace(/^@string:/, '')
@@ -55,6 +61,10 @@ export function decodeTrace(raw: string): Trace {
     && data.logs.length <= 200
     && data.logs.every(log => Array.isArray(log) && log.every(text)),
   )
+  if (data.suggestion !== undefined) {
+    const { start, key } = data.suggestion
+    assert(text(start) && start.length > 0 && text(key) && key.length > 0 && !key.startsWith('@symbol:'))
+  }
   const ids = new Set<string>()
   for (const item of data.pool) {
     if (Array.isArray(item)) {
@@ -90,7 +100,8 @@ export function decodeTrace(raw: string): Trace {
       && Number.isInteger(f.startOffset)
       && f.startOffset >= 0
       && Number.isInteger(f.endOffset)
-      && f.endOffset > f.startOffset,
+      && f.endOffset > f.startOffset
+      && (f.unboundRead === undefined || typeof f.unboundRead === 'boolean'),
     )
     assert(Number.isInteger(f.line) && f.line > 0 && Number.isInteger(f.end) && f.end >= f.line)
     assert(Number.isInteger(f.logCount) && f.logCount >= logged && f.logCount <= data.logs.length)
