@@ -10,14 +10,16 @@ export async function trace(source: string): Promise<GuestResult> {
     return result
   const reply = await runGuest(result.code, observer)
   if ('error' in reply) {
-    if (/^(?:Log|Event|Trace|Object)Limit$/.test(reply.message)) {
+    if (reply.error === 'observer' && /^(?:Log|Event|Trace|Object)Limit$/.test(reply.message)) {
       return {
         error: 'capacity',
         message: '超出观察容量（500 个对象、5000 帧、200 条日志或 180 万字符），请缩短代码',
       }
     }
-    if (['DynamicCode', 'UnsafeObserver'].includes(reply.message))
+    if (reply.error === 'observer' && ['DynamicCode', 'UnsafeObserver'].includes(reply.message))
       return { error: 'unsupported', message: '不支持动态执行或改写观察器依赖的内置方法' }
+    if (reply.error === 'observer')
+      reply.error = 'runtime'
     if (reply.column && reply.line)
       reply.column = originalColumn(result.ranges, reply.line, reply.column)
     return reply

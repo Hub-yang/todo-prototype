@@ -112,3 +112,34 @@ it('截断字符串有长度提示，缺少 getter 的属性也有读值说明',
   expect(node.props.find(p => p.key === 's')?.value).toContain('94')
   expect(node.props.find(p => p.key === 'y')?.value).toContain('无 getter')
 })
+
+it('内置原型缓存不补读 getter，属性类型变化和新增方法引用逐帧可见', async () => {
+  const data = await record(`let reads=0;const a={};
+    Object.defineProperty(Object.prototype,"x",{get(){reads++},configurable:true});
+    a.y=1;
+    Object.defineProperty(Object.prototype,"x",{get:undefined,set(v){}});
+    Object.defineProperty(Object.prototype,"x",{value:42});
+    const f=Object.prototype.toString`)
+  const props = data.events.map((e) => {
+    const owner = e.nodes.map(i => data.pool[i]).find(n => !Array.isArray(n) && n.label === 'Object.prototype')
+    if (!owner || Array.isArray(owner))
+      return []
+    return owner.props
+  })
+  expect(props.slice(-5).map(rows => rows.find(row => row.key === 'x')?.value)).toEqual(['get', 'get', 'set', '42', '42'])
+  expect(props.at(-2)?.find(row => row.key === 'toString')?.refTo).toBeUndefined()
+  const last = data.events.at(-1)!
+  expect(props.at(-1)?.find(row => row.key === 'toString')?.refTo).toBe(last.bindings.at(-1)?.refTo)
+  expect(last.bindings[0].value).toBe('0')
+})
+
+it.each(['甲|乙', 'LogLimit', 'DynamicCode', 'out of memory', '很长'.repeat(600)])(
+  '用户异常保留消息和原始位置 #%#',
+  async (message) => {
+    expect(await trace(`const a={};\nthrow new Error(${JSON.stringify(message)})`)).toMatchObject({
+      error: 'runtime',
+      message: message.slice(0, 1024),
+      line: 2,
+    })
+  },
+)

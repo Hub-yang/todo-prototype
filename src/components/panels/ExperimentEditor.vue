@@ -46,7 +46,7 @@ function locate() {
 <template>
   <section class="experiment">
     <div class="editbar">
-      <strong>自由实验</strong><button @click="emit('load')">
+      <strong>自由实验</strong><button :aria-haspopup="draft ? 'dialog' : undefined" @click="emit('load')">
         {{ restore ? '恢复示例' : '载入示例' }}
       </button>
       <button

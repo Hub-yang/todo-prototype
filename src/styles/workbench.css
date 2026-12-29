@@ -1333,6 +1333,17 @@
 .export-host[data-theme=paper] .obj .found em { color: var(--on); }
 .export-host[data-theme=paper] .obj:is(.orbit)::before, .export-host[data-theme=paper] .obj:is(.orbit)::after { display: none; }
 
+/* WebKit 栅格化 SVG 内的模糊盒阴影时会出现矩形偏移。仅替换导出副本的阴影。 */
+@supports (-webkit-backdrop-filter: none) {
+  .export-host:not([data-theme=paper]) .px-screen [data-node] {
+    box-shadow: none;
+    filter: drop-shadow(0 4px 5px var(--shade));
+  }
+  .export-host:not([data-theme=paper]) .px-screen [data-node][data-status=hit] {
+    filter: drop-shadow(0 0 var(--glow-size) var(--glow-color));
+  }
+}
+
 /* 较长的课程讲解优先保留可读高度。两个侧栏面板各自滚动。 */
 @container (min-width: 711px) {
   .px-screen.course aside { display: flex; flex-direction: column; }

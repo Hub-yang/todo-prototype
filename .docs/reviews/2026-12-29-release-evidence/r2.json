@@ -1,0 +1,403 @@
+{
+  "build": "d4585648eb16",
+  "expected": {
+    "control": 1,
+    "teaching": 301,
+    "flows": 52,
+    "lab": 34,
+    "lifecycle": 7,
+    "limits": 28,
+    "environment": 6,
+    "screens": 90,
+    "interaction": 16,
+    "motion": 3,
+    "boundaries": 20,
+    "images": 2,
+    "export-detail": 4,
+    "rapid": 2,
+    "input": 5,
+    "performance": 9,
+    "navigation": 2,
+    "stack": 15,
+    "soak": 68
+  },
+  "engines": {
+    "chromium": {
+      "count": 665,
+      "failed": [
+        "navigation/round-trip"
+      ],
+      "console": {},
+      "samples": [
+        {
+          "i": 0,
+          "ms": 490,
+          "actions": 0,
+          "workers": 1,
+          "dom": 188,
+          "cards": 3,
+          "heap": 8708454,
+          "afterGC": 6252806
+        },
+        {
+          "i": 10,
+          "ms": 300204,
+          "actions": 84,
+          "workers": 1,
+          "p95": 323,
+          "dom": 188,
+          "cards": 3,
+          "heap": 8054013
+        },
+        {
+          "i": 20,
+          "ms": 600192,
+          "actions": 168,
+          "workers": 1,
+          "p95": 199,
+          "dom": 188,
+          "cards": 3,
+          "heap": 22623819
+        },
+        {
+          "i": 30,
+          "ms": 900201,
+          "actions": 252,
+          "workers": 1,
+          "p95": 251,
+          "dom": 188,
+          "cards": 3,
+          "heap": 8700246
+        },
+        {
+          "i": 40,
+          "ms": 1200188,
+          "actions": 336,
+          "workers": 1,
+          "p95": 191,
+          "dom": 188,
+          "cards": 3,
+          "heap": 21939091
+        },
+        {
+          "i": 50,
+          "ms": 1500196,
+          "actions": 420,
+          "workers": 1,
+          "p95": 185,
+          "dom": 188,
+          "cards": 3,
+          "heap": 21164886
+        },
+        {
+          "i": 60,
+          "ms": 1800465,
+          "actions": 504,
+          "workers": 1,
+          "p95": 249,
+          "dom": 188,
+          "cards": 3,
+          "heap": 9171343,
+          "afterGC": 9049240
+        }
+      ],
+      "performance": {
+        "worker": [
+          20.4,
+          2.8
+        ],
+        "perf-01-object": [
+          34.1,
+          84
+        ],
+        "perf-04-replace": [
+          34.2,
+          84.1
+        ],
+        "perf-06-class": [
+          34.2,
+          84.2
+        ],
+        "perf-07-builtins": [
+          34.1,
+          84
+        ],
+        "frames-true": {
+          "duration": 967,
+          "p95": 34
+        },
+        "frames-false": {
+          "duration": 933,
+          "p95": 34
+        },
+        "stop": 33.9,
+        "switch": [
+          34.2,
+          33.5,
+          34.1,
+          34.4
+        ]
+      },
+      "missing": [],
+      "version": "159.0.8154.113",
+      "frames": 179
+    },
+    "firefox": {
+      "count": 665,
+      "failed": [
+        "navigation/back-during-step-burst",
+        "navigation/round-trip"
+      ],
+      "console": {},
+      "samples": [
+        {
+          "i": 0,
+          "ms": 195,
+          "actions": 0,
+          "workers": 1,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 10,
+          "ms": 300203,
+          "actions": 84,
+          "workers": 1,
+          "p95": 721,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 20,
+          "ms": 600196,
+          "actions": 168,
+          "workers": 1,
+          "p95": 362,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 30,
+          "ms": 900203,
+          "actions": 252,
+          "workers": 1,
+          "p95": 603,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 40,
+          "ms": 1200206,
+          "actions": 336,
+          "workers": 1,
+          "p95": 263,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 50,
+          "ms": 1500211,
+          "actions": 420,
+          "workers": 1,
+          "p95": 283,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 60,
+          "ms": 1800200,
+          "actions": 504,
+          "workers": 1,
+          "p95": 267,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        }
+      ],
+      "performance": {
+        "worker": [
+          54,
+          7
+        ],
+        "perf-01-object": [
+          27,
+          143
+        ],
+        "perf-04-replace": [
+          35,
+          164
+        ],
+        "perf-06-class": [
+          39,
+          142
+        ],
+        "perf-07-builtins": [
+          31,
+          142
+        ],
+        "frames-true": {
+          "duration": 984,
+          "p95": 18
+        },
+        "frames-false": {
+          "duration": 968,
+          "p95": 18
+        },
+        "stop": 18,
+        "switch": [
+          107,
+          136,
+          117,
+          120
+        ]
+      },
+      "missing": [],
+      "version": "162.0",
+      "frames": 198
+    },
+    "webkit": {
+      "count": 665,
+      "failed": [
+        "limits/reject-stack",
+        "export-detail/dark",
+        "navigation/back-during-step-burst",
+        "stack/stack-0",
+        "stack/stack-1",
+        "stack/stack-2",
+        "stack/stack-3",
+        "stack/stack-4",
+        "stack/stack-5",
+        "stack/stack-6",
+        "stack/stack-7",
+        "stack/stack-8",
+        "stack/stack-9",
+        "stack/stack-10",
+        "stack/stack-11",
+        "stack/stack-12",
+        "stack/stack-13",
+        "stack/stack-14"
+      ],
+      "console": {
+        "limits": 1,
+        "stack": 15
+      },
+      "samples": [
+        {
+          "i": 0,
+          "ms": 200,
+          "actions": 0,
+          "workers": 1,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 10,
+          "ms": 300206,
+          "actions": 84,
+          "workers": 1,
+          "p95": 392,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 20,
+          "ms": 600206,
+          "actions": 168,
+          "workers": 1,
+          "p95": 244,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 30,
+          "ms": 900210,
+          "actions": 252,
+          "workers": 1,
+          "p95": 348,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 40,
+          "ms": 1200210,
+          "actions": 336,
+          "workers": 1,
+          "p95": 204,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 50,
+          "ms": 1500226,
+          "actions": 420,
+          "workers": 1,
+          "p95": 214,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 60,
+          "ms": 1800197,
+          "actions": 504,
+          "workers": 1,
+          "p95": 266,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        }
+      ],
+      "performance": {
+        "worker": [
+          45,
+          6
+        ],
+        "perf-01-object": [
+          35,
+          84
+        ],
+        "perf-04-replace": [
+          34,
+          84
+        ],
+        "perf-06-class": [
+          34,
+          84
+        ],
+        "perf-07-builtins": [
+          34,
+          84
+        ],
+        "frames-true": {
+          "duration": 1089,
+          "p95": 34
+        },
+        "frames-false": {
+          "duration": 949,
+          "p95": 34
+        },
+        "stop": 35,
+        "switch": [
+          38,
+          29,
+          35,
+          31
+        ]
+      },
+      "missing": [],
+      "version": "27.2",
+      "frames": 317
+    }
+  }
+}

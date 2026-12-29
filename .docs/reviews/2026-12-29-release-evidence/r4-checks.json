@@ -1,0 +1,629 @@
+{
+  "chromium": {
+    "suites": {
+      "boundaries": 20,
+      "control": 1,
+      "environment": 6,
+      "export-detail": 4,
+      "first-paint": 18,
+      "flows": 52,
+      "images": 2,
+      "input": 5,
+      "interaction": 16,
+      "lab": 34,
+      "lifecycle": 7,
+      "limits": 28,
+      "motion": 3,
+      "navigation": 2,
+      "performance": 9,
+      "rapid": 2,
+      "screens": 90,
+      "stack": 15,
+      "teaching": 301
+    },
+    "courseStates": 64,
+    "hops": 36,
+    "decodedImages": {
+      "flows": 8,
+      "screens": 110
+    },
+    "limits": {
+      "reject-module": {
+        "diagnosis": "1:1 语法错误 请检查语法与括号，仅支持同步 Script。'import' and 'export' may appear only with 'sourceType: \"module\"'",
+        "elapsed": 177
+      },
+      "reject-async": {
+        "diagnosis": "1:1 语法范围限制 暂不支持 FunctionDeclaration 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 165
+      },
+      "reject-generator": {
+        "diagnosis": "1:1 语法范围限制 暂不支持 FunctionDeclaration 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 165
+      },
+      "reject-destructure": {
+        "diagnosis": "1:7 语法范围限制 暂不支持 ObjectPattern 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 147
+      },
+      "reject-proxy": {
+        "diagnosis": "1:13 语法范围限制 暂不支持 Proxy 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 166
+      },
+      "reject-with": {
+        "diagnosis": "1:1 语法范围限制 暂不支持 WithStatement 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 150
+      },
+      "reject-dynamic": {
+        "diagnosis": "1:1 语法范围限制 暂不支持 CallExpression 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 150
+      },
+      "reject-runtime": {
+        "diagnosis": "1:15 执行异常，请检查变量和属性 cannot read property 'x' of null",
+        "elapsed": 152
+      },
+      "reject-memory": {
+        "diagnosis": "1:16 内存不足，请缩小对象规模 out of memory",
+        "elapsed": 164
+      },
+      "reject-stack": {
+        "diagnosis": "1:24 执行异常，请检查变量和属性 stack overflow",
+        "elapsed": 166
+      },
+      "reject-time": {
+        "diagnosis": "  执行超过 2 秒，请减少循环次数",
+        "elapsed": 2431
+      },
+      "records": "  超出观察容量（500 个对象、5000 帧、200 条日志或 180 万字符），请缩短代码",
+      "record-protocol": 1799999
+    },
+    "faults": {
+      "csp": {
+        "ms": 92,
+        "info": "引擎不可用 引擎未能启动，请重试或浏览内置案例"
+      },
+      "worker": {
+        "ms": 123,
+        "info": "引擎不可用 引擎未能启动，请重试或浏览内置案例"
+      },
+      "wasm": {
+        "ms": 128,
+        "info": "引擎不可用 引擎加载失败，可切换至内置案例"
+      },
+      "mime": {
+        "ms": 147,
+        "info": "命中 · 11"
+      },
+      "stall": {
+        "ms": 3851,
+        "info": "运行超时，已终止任务"
+      }
+    },
+    "firstVisible": [
+      {
+        "width": 390,
+        "id": "04",
+        "elapsedMs": 31,
+        "frames": 29
+      },
+      {
+        "width": 390,
+        "id": "01",
+        "elapsedMs": 32,
+        "frames": 29
+      },
+      {
+        "width": 390,
+        "id": "04",
+        "elapsedMs": 32,
+        "frames": 29
+      },
+      {
+        "width": 390,
+        "id": "07",
+        "elapsedMs": 32,
+        "frames": 29
+      },
+      {
+        "width": 390,
+        "id": "04",
+        "elapsedMs": 32,
+        "frames": 29
+      },
+      {
+        "width": 390,
+        "id": "01",
+        "elapsedMs": 31,
+        "frames": 29
+      },
+      {
+        "width": 1366,
+        "id": "04",
+        "elapsedMs": 30,
+        "frames": 29
+      },
+      {
+        "width": 1366,
+        "id": "01",
+        "elapsedMs": 32,
+        "frames": 29
+      },
+      {
+        "width": 1366,
+        "id": "04",
+        "elapsedMs": 32,
+        "frames": 29
+      },
+      {
+        "width": 1366,
+        "id": "07",
+        "elapsedMs": 31,
+        "frames": 29
+      },
+      {
+        "width": 1366,
+        "id": "04",
+        "elapsedMs": 33,
+        "frames": 29
+      },
+      {
+        "width": 1366,
+        "id": "01",
+        "elapsedMs": 31,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "04",
+        "elapsedMs": 42,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "01",
+        "elapsedMs": 31,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "04",
+        "elapsedMs": 31,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "07",
+        "elapsedMs": 32,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "04",
+        "elapsedMs": 32,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "01",
+        "elapsedMs": 31,
+        "frames": 29
+      }
+    ]
+  },
+  "firefox": {
+    "suites": {
+      "boundaries": 20,
+      "control": 1,
+      "environment": 6,
+      "export-detail": 4,
+      "first-paint": 18,
+      "flows": 52,
+      "images": 2,
+      "input": 5,
+      "interaction": 16,
+      "lab": 34,
+      "lifecycle": 7,
+      "limits": 28,
+      "motion": 3,
+      "navigation": 2,
+      "performance": 9,
+      "rapid": 2,
+      "screens": 90,
+      "stack": 15,
+      "teaching": 301
+    },
+    "courseStates": 64,
+    "hops": 36,
+    "decodedImages": {
+      "flows": 8,
+      "screens": 110
+    },
+    "limits": {
+      "reject-module": {
+        "diagnosis": "1:1 语法错误 请检查语法与括号，仅支持同步 Script。'import' and 'export' may appear only with 'sourceType: \"module\"'",
+        "elapsed": 186
+      },
+      "reject-async": {
+        "diagnosis": "1:1 语法范围限制 暂不支持 FunctionDeclaration 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 208
+      },
+      "reject-generator": {
+        "diagnosis": "1:1 语法范围限制 暂不支持 FunctionDeclaration 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 178
+      },
+      "reject-destructure": {
+        "diagnosis": "1:7 语法范围限制 暂不支持 ObjectPattern 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 193
+      },
+      "reject-proxy": {
+        "diagnosis": "1:13 语法范围限制 暂不支持 Proxy 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 183
+      },
+      "reject-with": {
+        "diagnosis": "1:1 语法范围限制 暂不支持 WithStatement 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 182
+      },
+      "reject-dynamic": {
+        "diagnosis": "1:1 语法范围限制 暂不支持 CallExpression 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 196
+      },
+      "reject-runtime": {
+        "diagnosis": "1:15 执行异常，请检查变量和属性 cannot read property 'x' of null",
+        "elapsed": 196
+      },
+      "reject-memory": {
+        "diagnosis": "1:16 内存不足，请缩小对象规模 out of memory",
+        "elapsed": 181
+      },
+      "reject-stack": {
+        "diagnosis": "1:24 执行异常，请检查变量和属性 stack overflow",
+        "elapsed": 178
+      },
+      "reject-time": {
+        "diagnosis": "  执行超过 2 秒，请减少循环次数",
+        "elapsed": 2464
+      },
+      "records": "  超出观察容量（500 个对象、5000 帧、200 条日志或 180 万字符），请缩短代码",
+      "record-protocol": 1799999
+    },
+    "faults": {
+      "csp": {
+        "ms": 79,
+        "info": "引擎不可用 引擎未能启动，请重试或浏览内置案例"
+      },
+      "worker": {
+        "ms": 81,
+        "info": "引擎不可用 引擎未能启动，请重试或浏览内置案例"
+      },
+      "wasm": {
+        "ms": 131,
+        "info": "引擎不可用 引擎加载失败，可切换至内置案例"
+      },
+      "mime": {
+        "ms": 140,
+        "info": "命中 · 11"
+      },
+      "stall": {
+        "ms": 3887,
+        "info": "运行超时，已终止任务"
+      }
+    },
+    "firstVisible": [
+      {
+        "width": 390,
+        "id": "04",
+        "elapsedMs": 32,
+        "frames": 28
+      },
+      {
+        "width": 390,
+        "id": "01",
+        "elapsedMs": 40,
+        "frames": 29
+      },
+      {
+        "width": 390,
+        "id": "04",
+        "elapsedMs": 38,
+        "frames": 29
+      },
+      {
+        "width": 390,
+        "id": "07",
+        "elapsedMs": 48,
+        "frames": 28
+      },
+      {
+        "width": 390,
+        "id": "04",
+        "elapsedMs": 30,
+        "frames": 28
+      },
+      {
+        "width": 390,
+        "id": "01",
+        "elapsedMs": 32,
+        "frames": 29
+      },
+      {
+        "width": 1366,
+        "id": "04",
+        "elapsedMs": 66,
+        "frames": 25
+      },
+      {
+        "width": 1366,
+        "id": "01",
+        "elapsedMs": 83,
+        "frames": 24
+      },
+      {
+        "width": 1366,
+        "id": "04",
+        "elapsedMs": 60,
+        "frames": 24
+      },
+      {
+        "width": 1366,
+        "id": "07",
+        "elapsedMs": 78,
+        "frames": 24
+      },
+      {
+        "width": 1366,
+        "id": "04",
+        "elapsedMs": 104,
+        "frames": 23
+      },
+      {
+        "width": 1366,
+        "id": "01",
+        "elapsedMs": 79,
+        "frames": 25
+      },
+      {
+        "width": 568,
+        "id": "04",
+        "elapsedMs": 29,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "01",
+        "elapsedMs": 26,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "04",
+        "elapsedMs": 26,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "07",
+        "elapsedMs": 28,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "04",
+        "elapsedMs": 28,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "01",
+        "elapsedMs": 28,
+        "frames": 29
+      }
+    ]
+  },
+  "webkit": {
+    "suites": {
+      "boundaries": 20,
+      "control": 1,
+      "environment": 6,
+      "export-detail": 4,
+      "first-paint": 18,
+      "flows": 52,
+      "images": 2,
+      "input": 5,
+      "interaction": 16,
+      "lab": 34,
+      "lifecycle": 7,
+      "limits": 28,
+      "motion": 3,
+      "navigation": 2,
+      "performance": 9,
+      "rapid": 2,
+      "screens": 90,
+      "stack": 15,
+      "teaching": 301
+    },
+    "courseStates": 64,
+    "hops": 36,
+    "decodedImages": {
+      "flows": 8,
+      "screens": 110
+    },
+    "limits": {
+      "reject-module": {
+        "diagnosis": "1:1 语法错误 请检查语法与括号，仅支持同步 Script。'import' and 'export' may appear only with 'sourceType: \"module\"'",
+        "elapsed": 181
+      },
+      "reject-async": {
+        "diagnosis": "1:1 语法范围限制 暂不支持 FunctionDeclaration 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 181
+      },
+      "reject-generator": {
+        "diagnosis": "1:1 语法范围限制 暂不支持 FunctionDeclaration 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 164
+      },
+      "reject-destructure": {
+        "diagnosis": "1:7 语法范围限制 暂不支持 ObjectPattern 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 165
+      },
+      "reject-proxy": {
+        "diagnosis": "1:13 语法范围限制 暂不支持 Proxy 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 164
+      },
+      "reject-with": {
+        "diagnosis": "1:1 语法范围限制 暂不支持 WithStatement 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 165
+      },
+      "reject-dynamic": {
+        "diagnosis": "1:1 语法范围限制 暂不支持 CallExpression 或动态执行，请使用同步脚本和简单变量声明",
+        "elapsed": 164
+      },
+      "reject-runtime": {
+        "diagnosis": "1:15 执行异常，请检查变量和属性 cannot read property 'x' of null",
+        "elapsed": 165
+      },
+      "reject-memory": {
+        "diagnosis": "1:16 内存不足，请缩小对象规模 out of memory",
+        "elapsed": 166
+      },
+      "reject-stack": {
+        "diagnosis": " 执行异常，请检查变量和属性 stack overflow",
+        "elapsed": 165
+      },
+      "reject-time": {
+        "diagnosis": "  执行超过 2 秒，请减少循环次数",
+        "elapsed": 2458
+      },
+      "records": "  超出观察容量（500 个对象、5000 帧、200 条日志或 180 万字符），请缩短代码",
+      "record-protocol": 1799999
+    },
+    "faults": {
+      "csp": {
+        "ms": 34,
+        "info": "引擎不可用 引擎未能启动，请重试或浏览内置案例"
+      },
+      "worker": {
+        "ms": 46,
+        "info": "引擎不可用 引擎未能启动，请重试或浏览内置案例"
+      },
+      "wasm": {
+        "ms": 109,
+        "info": "引擎不可用 引擎加载失败，可切换至内置案例"
+      },
+      "mime": {
+        "ms": 146,
+        "info": "命中 · 11"
+      },
+      "stall": {
+        "ms": 3832,
+        "info": "运行超时，已终止任务"
+      }
+    },
+    "firstVisible": [
+      {
+        "width": 390,
+        "id": "04",
+        "elapsedMs": 64,
+        "frames": 28
+      },
+      {
+        "width": 390,
+        "id": "01",
+        "elapsedMs": 59,
+        "frames": 28
+      },
+      {
+        "width": 390,
+        "id": "04",
+        "elapsedMs": 44,
+        "frames": 29
+      },
+      {
+        "width": 390,
+        "id": "07",
+        "elapsedMs": 54,
+        "frames": 29
+      },
+      {
+        "width": 390,
+        "id": "04",
+        "elapsedMs": 43,
+        "frames": 29
+      },
+      {
+        "width": 390,
+        "id": "01",
+        "elapsedMs": 54,
+        "frames": 29
+      },
+      {
+        "width": 1366,
+        "id": "04",
+        "elapsedMs": 78,
+        "frames": 25
+      },
+      {
+        "width": 1366,
+        "id": "01",
+        "elapsedMs": 59,
+        "frames": 28
+      },
+      {
+        "width": 1366,
+        "id": "04",
+        "elapsedMs": 70,
+        "frames": 27
+      },
+      {
+        "width": 1366,
+        "id": "07",
+        "elapsedMs": 70,
+        "frames": 26
+      },
+      {
+        "width": 1366,
+        "id": "04",
+        "elapsedMs": 72,
+        "frames": 27
+      },
+      {
+        "width": 1366,
+        "id": "01",
+        "elapsedMs": 55,
+        "frames": 28
+      },
+      {
+        "width": 568,
+        "id": "04",
+        "elapsedMs": 39,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "01",
+        "elapsedMs": 37,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "04",
+        "elapsedMs": 34,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "07",
+        "elapsedMs": 41,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "04",
+        "elapsedMs": 35,
+        "frames": 29
+      },
+      {
+        "width": 568,
+        "id": "01",
+        "elapsedMs": 35,
+        "frames": 29
+      }
+    ]
+  }
+}

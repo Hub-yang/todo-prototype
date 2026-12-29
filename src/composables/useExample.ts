@@ -98,5 +98,5 @@ export function useExample() {
       query: { variant: id, step: String(step), q },
     })
   }
-  return { selection, item, variant, query, index, sessionPath: last, changeVariant, syncStep, selectQuery }
+  return { selection, item, variant, query, index, changeVariant, syncStep, selectQuery }
 }

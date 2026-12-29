@@ -19,6 +19,7 @@ const __protoLab = (() => {
   const objectProto = Object.prototype
   const arrayProto = Array.prototype
   const has = Object.hasOwn
+  const same = Object.is
   const proto = Object.getPrototypeOf
   const own = Reflect.ownKeys
   const descriptor = Object.getOwnPropertyDescriptor
@@ -68,7 +69,7 @@ const __protoLab = (() => {
   }
   const cache = makeWeakMap()
   // 内置方法数量远大于示例的用户属性。先逐项比对描述符，未改变时只重放其出边。
-  function matches(snapshot, ds, keys, pending) {
+  function matches(obj, snapshot, ds, keys, pending) {
     if (!snapshot || snapshot.keys.length !== keys.length)
       return false
     for (let i = 0; i < keys.length; i++) {
@@ -77,17 +78,21 @@ const __protoLab = (() => {
         return false
       const a = snapshot.ds[key]
       const b = ds[key]
-      if (
-        !has(a, 'value')
-        || !has(b, 'value')
-        || a.value !== b.value
-        || a.writable !== b.writable
-        || a.enumerable !== b.enumerable
-        || a.configurable !== b.configurable
-      ) {
+      if (a.enumerable !== b.enumerable || a.configurable !== b.configurable)
         return false
+      const data = has(b, 'value')
+      if (has(a, 'value') !== data)
+        return false
+      if (!data) {
+        if (a.get !== b.get || a.set !== b.set)
+          return false
+        continue
       }
-      if (typeof b.value === 'function' && key !== 'constructor' && pending.has(b.value))
+      if (a.writable !== b.writable || !same(a.value, b.value))
+        return false
+      // 固定出边每帧都会重放。其他内置方法一旦被用户绑定，需要重新生成引用。
+      const fixed = key === 'constructor' || (key === 'prototype' && typeof obj === 'function')
+      if (!fixed && typeof b.value === 'function' && pending.has(b.value))
         return false
     }
     return true
@@ -204,7 +209,7 @@ const __protoLab = (() => {
       const ds = descriptors(obj)
       const allKeys = own(ds)
       const prior = cache.get(obj)
-      if (builtin && matches(prior, ds, allKeys, pending)) {
+      if (builtin && matches(obj, prior, ds, allKeys, pending)) {
         for (const [value, kind] of prior.links) {
           const target = visit(value)
           if (kind)

@@ -55,7 +55,7 @@ const label = computed(() => {
   <div :key="step" ref="info" class="px-info" :class="{ folded, more: more && !folded }" aria-live="polite">
     <strong>{{ current?.title ?? '初始状态' }}</strong>
     <span v-if="!folded">{{ current?.narration ?? '点击播放，或用左右方向键逐步查看。' }}</span>
-    <button v-if="more && !folded" data-explain aria-label="展开完整讲解" @click="emit('explain')">
+    <button v-if="more && !folded" data-explain aria-haspopup="dialog" aria-label="展开完整讲解" @click="emit('explain')">
       全文
     </button>
     <button v-if="!demo" data-collapse :aria-expanded="!folded" title="折叠或展开讲解" aria-label="折叠或展开讲解" @click="folded = !folded">

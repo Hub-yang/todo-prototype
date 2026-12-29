@@ -21,7 +21,7 @@ const shortTitles: Record<string, string> = {
 const variantLabels: Record<string, string> = { '普通构造': '构造', '尝试 new 箭头': '箭头', '接上原型': '原型', '只用 call': 'call' }
 const base = location.href
 const router = useRouter()
-const { item, variant, query, selection, index, sessionPath, changeVariant, syncStep, selectQuery } = useExample()
+const { item, variant, query, selection, index, changeVariant, syncStep, selectQuery } = useExample()
 const records: Record<string, string> = raw
 const data = computed(() => decodeTrace(records[`${item.value.id}-${variant.value.id}`]))
 function navigate(id: string, close: () => void) {
@@ -57,7 +57,6 @@ function fork(selected?: Query, force = false) {
     :step="index"
     :pinned="selection.pinned"
     :notice="selection.notice"
-    :session-path="sessionPath"
     :link="buildExampleLink(selection, base)"
     @step="syncStep"
     @dismiss="selection.notice = undefined"
@@ -65,6 +64,7 @@ function fork(selected?: Query, force = false) {
   >
     <template #fork="{ close, activeQuery }">
       <button
+        :aria-haspopup="lab?.draft.value && lab.draft.value !== variant.source ? 'dialog' : undefined"
         data-fork
         @click="
           () => {

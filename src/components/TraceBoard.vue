@@ -4,10 +4,9 @@ import type { Trace } from '../core/observation'
 import type { ExampleQuery, KeyStep } from '../examples/catalog'
 import { useElementSize } from '@vueuse/core'
 import { computed, defineAsyncComponent, nextTick, provide, ref, watch } from 'vue'
-import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 import { useTheme } from '../composables/useTheme'
 import { useTracePlayer } from '../composables/useTracePlayer'
-import { useDisplaySettings, usePlayerKeys } from '../composables/useWorkbench'
+import { useDisplaySettings, usePanelBack, usePlayerKeys } from '../composables/useWorkbench'
 import { graphBounds, protoChain } from '../core'
 import { createHistory } from '../core/history'
 import { queryLabel, startId } from '../core/lookup'
@@ -28,7 +27,6 @@ import '../styles/trace.css'
 
 const props = defineProps<{
   link?: string
-  sessionPath?: string
   allowExport?: boolean
   lab?: boolean
   status?: string
@@ -46,6 +44,7 @@ const props = defineProps<{
 const emit = defineEmits<{ custom: [q: Query], step: [index: number, playing: boolean], dismiss: [], query: [id?: string] }>()
 const CourseList = defineAsyncComponent(() => import('./CourseList.vue'))
 const screen = ref<HTMLElement>()
+usePanelBack(screen)
 const { width, height } = useElementSize(screen)
 const mobile = computed(() => width.value > 0 && width.value <= 710)
 const focused = ref(false)
@@ -162,17 +161,6 @@ const drawer = ref<HTMLDialogElement>()
 function captureDrawer(el: unknown) {
   drawer.value = el instanceof HTMLDialogElement ? el : undefined
 }
-function guard() {
-  if (!panel.value)
-    return
-  close()
-  return false
-}
-onBeforeRouteLeave(guard)
-onBeforeRouteUpdate((to) => {
-  if (props.sessionPath !== to.fullPath)
-    return guard()
-})
 watch(
   drawer,
   (d) => {
@@ -396,7 +384,7 @@ usePlayerKeys((key) => {
   <main ref="screen" class="px-screen observed" :class="{ focused, expanded }">
     <header>
       <h2>
-        <button aria-label="原型链课程目录" title="原型链课程目录" @click="open('courses')">
+        <button aria-haspopup="dialog" aria-label="原型链课程目录" title="原型链课程目录" @click="open('courses')">
           <i class="i-ph-stack-fill" />Proto
         </button>
       </h2>
@@ -406,7 +394,7 @@ usePlayerKeys((key) => {
           v-if="link"
           :disabled="!!custom"
           :title="custom ? '选择预设查询后可分享' : '分享当前案例查询'"
-          aria-label="分享当前步骤"
+          aria-haspopup="dialog" aria-label="分享当前步骤"
           @click="open('share')"
         >
           <i class="i-ph-share-network-bold" /><em>分享</em>
@@ -414,12 +402,12 @@ usePlayerKeys((key) => {
         <button
           :disabled="!graph.nodes.length || (lab && !allowExport)"
           title="导出图片"
-          aria-label="导出图片"
+          aria-haspopup="dialog" aria-label="导出图片"
           @click="open('export')"
         >
           <i class="i-ph-download-simple-bold" /><em>导出</em>
         </button>
-        <button title="显示设置" aria-label="显示设置" @click="open('settings')">
+        <button title="显示设置" aria-haspopup="dialog" aria-label="显示设置" @click="open('settings')">
           <i class="i-ph-gear-bold" />
         </button>
       </div>
@@ -485,19 +473,19 @@ usePlayerKeys((key) => {
         <button
           title="切换侧栏"
           aria-label="切换侧栏"
-          :aria-expanded="mobile || focused ? panel === 'code' : !expanded"
+          :aria-haspopup="mobile || focused ? 'dialog' : undefined" :aria-expanded="mobile || focused ? panel === 'code' : !expanded"
           @click="mobile || focused ? open('code') : (expanded = !expanded)"
         >
           <i class="i-ph-sidebar-bold" />
         </button>
-        <button data-do="choose" :title="title" :aria-label="title" @click="open('directory')">
+        <button aria-haspopup="dialog" data-do="choose" :title="title" :aria-label="title" @click="open('directory')">
           <code>{{ graphWidth < 520 && shortTitle ? shortTitle : title }}</code><i class="i-ph-caret-down-bold" />
         </button>
         <slot name="variant" :narrow="graphWidth < 520" />
         <button v-if="graph.nodes.length" class="view-mode" :aria-pressed="full" @click="toggleView">
           {{ full ? '路径' : '全图' }}
         </button>
-        <button v-if="graph.nodes.length" data-do="search" :title="projection.hidden ? `搜索节点，另有 ${projection.hidden} 个隐藏` : '搜索节点'" aria-label="搜索节点" @click="open('search')">
+        <button v-if="graph.nodes.length" data-do="search" :title="projection.hidden ? `搜索节点，另有 ${projection.hidden} 个隐藏` : '搜索节点'" aria-haspopup="dialog" aria-label="搜索节点" @click="open('search')">
           <i class="i-ph-magnifying-glass-bold" />
           <small v-if="projection.hidden" class="hidden-count">+{{ projection.hidden }}</small>
         </button>
@@ -524,7 +512,7 @@ usePlayerKeys((key) => {
             <span>{{ mobile && q.label ? q.label : queryLabel(q) }}</span>
           </button>
         </div>
-        <button data-custom :title="`${queryLabel(currentQuery)} · 选择起点和属性`" :aria-pressed="!!custom || lab" @click="select">
+        <button aria-haspopup="dialog" data-custom :title="`${queryLabel(currentQuery)} · 选择起点和属性`" :aria-pressed="!!custom || lab" @click="select">
           <code>{{ custom || lab ? queryText : '自选' }}</code>
         </button>
         <button
@@ -592,7 +580,7 @@ usePlayerKeys((key) => {
             </div>
           </div>
           <p>把对象或函数赋给顶层变量，运行后即可查看原型链。</p>
-          <button @click="editCode">
+          <button :aria-haspopup="mobile || focused ? 'dialog' : undefined" @click="editCode">
             编辑代码
           </button>
         </div>

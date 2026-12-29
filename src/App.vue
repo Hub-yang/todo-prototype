@@ -17,10 +17,15 @@ useEventListener(window, 'beforeunload', (e) => {
     e.returnValue = true
   }
 })
+// WebKit 点击按钮时不会自动聚焦，弹窗开启前记录真正的返回位置。
+function focusOpener(event: MouseEvent) {
+  if (event.target instanceof Element)
+    event.target.closest<HTMLButtonElement>('button[aria-haspopup="dialog"]')?.focus({ preventScroll: true })
+}
 </script>
 
 <template>
-  <div class="px-app board">
+  <div class="px-app board" @click.capture="focusOpener">
     <RouterView />
   </div>
 </template>

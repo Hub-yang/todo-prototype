@@ -87,6 +87,7 @@ const flow = ref<VueFlowStore | null>(null)
  * 节点会一直停在 0×0 未初始化，导致自动适配、聚焦、重置布局全部静默失效。
  */
 const nodesReady = ref(false)
+const firstFit = ref(false)
 const cullingActive = computed(() => props.enableVisibilityCulling && nodesReady.value)
 
 function onNodesReady() {
@@ -111,7 +112,12 @@ function onPaneReady(instance: VueFlowStore) {
     if (ok)
       onNodesReady()
   }, { immediate: true })
-  nextTick(() => fitAll())
+  nextTick(() => {
+    if (!flow.value)
+      return
+    fitAll()
+    firstFit.value = true
+  })
 }
 
 // 工具与侧栏在画布外。用恒定的屏幕留白保护箭头和标签。
@@ -409,6 +415,7 @@ defineExpose({ zoomBy, nodes, edges, targetNodes, resetLayout, focusNode, markDr
     <StarField v-if="stars && mode !== 'map'" />
     <VueFlow
       v-model:nodes="nodes"
+      :class="{ measuring: !nodesReady || !firstFit }"
       :edges="edges"
       :only-render-visible-elements="cullingActive"
       :min-zoom="overview ? 0.04 : 0.2"
@@ -441,6 +448,8 @@ defineExpose({ zoomBy, nodes, edges, targetNodes, resetLayout, focusNode, markDr
   background: radial-gradient(circle at 1px 1px, var(--canvas-grid) .75px, transparent 1px) 0 0 / 24px 24px;
 }
 .canvas-wrap :deep(.vue-flow__handle) { opacity: 0; pointer-events: none; }
+/* 保持挂载供尺寸测量，避免连线先在默认视口单独闪现。 */
+.canvas-wrap :deep(.vue-flow.measuring) { opacity: 0; pointer-events: none; }
 .canvas-wrap :deep(.vue-flow__node) { animation: appear .29s ease-out; }
 @keyframes appear { from { opacity: .15; } }
 </style>

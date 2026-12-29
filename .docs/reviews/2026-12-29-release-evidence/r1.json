@@ -1,0 +1,426 @@
+{
+  "build": "aff0d9a1757f",
+  "expected": {
+    "control": 1,
+    "teaching": 301,
+    "flows": 52,
+    "lab": 34,
+    "lifecycle": 7,
+    "limits": 28,
+    "environment": 6,
+    "screens": 90,
+    "interaction": 16,
+    "motion": 3,
+    "boundaries": 20,
+    "images": 2,
+    "export-detail": 4,
+    "rapid": 2,
+    "input": 5,
+    "performance": 9,
+    "soak": 68
+  },
+  "engines": {
+    "chromium": {
+      "count": 648,
+      "failed": [
+        "boundaries/error-8-LogL",
+        "boundaries/error-11-Dyna",
+        "boundaries/error-3-甲|乙",
+        "boundaries/error-5-|two",
+        "boundaries/error-7-a\nb ",
+        "boundaries/error-1200-长长长长",
+        "boundaries/back-home",
+        "boundaries/back-course",
+        "boundaries/back-intoLab",
+        "boundaries/back-fork",
+        "boundaries/back-nested"
+      ],
+      "console": {},
+      "samples": [
+        {
+          "i": 0,
+          "ms": 222,
+          "actions": 0,
+          "workers": 1,
+          "dom": 188,
+          "cards": 3,
+          "heap": 8947929
+        },
+        {
+          "i": 10,
+          "ms": 300231,
+          "actions": 84,
+          "workers": 1,
+          "p95": 305,
+          "dom": 188,
+          "cards": 3,
+          "heap": 8038749
+        },
+        {
+          "i": 20,
+          "ms": 600194,
+          "actions": 168,
+          "workers": 1,
+          "p95": 421,
+          "dom": 188,
+          "cards": 3,
+          "heap": 10724537
+        },
+        {
+          "i": 30,
+          "ms": 900201,
+          "actions": 252,
+          "workers": 1,
+          "p95": 306,
+          "dom": 188,
+          "cards": 3,
+          "heap": 8681198
+        },
+        {
+          "i": 40,
+          "ms": 1200192,
+          "actions": 336,
+          "workers": 1,
+          "p95": 412,
+          "dom": 188,
+          "cards": 3,
+          "heap": 8893181
+        },
+        {
+          "i": 50,
+          "ms": 1500196,
+          "actions": 420,
+          "workers": 1,
+          "p95": 367,
+          "dom": 188,
+          "cards": 3,
+          "heap": 11284133
+        },
+        {
+          "i": 60,
+          "ms": 1800192,
+          "actions": 504,
+          "workers": 1,
+          "p95": 186,
+          "dom": 188,
+          "cards": 3,
+          "heap": 26960018
+        }
+      ],
+      "performance": {
+        "worker": [
+          322.3,
+          6.6
+        ],
+        "perf-01-object": [
+          33.5,
+          83.5
+        ],
+        "perf-04-replace": [
+          34.2,
+          84.3
+        ],
+        "perf-06-class": [
+          34,
+          83.8
+        ],
+        "perf-07-builtins": [
+          34.2,
+          84.2
+        ],
+        "frames-true": {
+          "duration": 1468,
+          "p95": 34.2
+        },
+        "frames-false": {
+          "duration": 1451,
+          "p95": 34.2
+        },
+        "stop": 34.2,
+        "switch": [
+          44.1,
+          36.2,
+          50.2,
+          44
+        ]
+      },
+      "missing": [],
+      "version": "159.0.8154.113",
+      "frames": 135
+    },
+    "firefox": {
+      "count": 648,
+      "failed": [
+        "boundaries/error-8-LogL",
+        "boundaries/error-11-Dyna",
+        "boundaries/error-3-甲|乙",
+        "boundaries/error-5-|two",
+        "boundaries/error-7-a\nb ",
+        "boundaries/error-1200-长长长长",
+        "boundaries/back-home",
+        "boundaries/back-course",
+        "boundaries/back-intoLab",
+        "boundaries/back-fork",
+        "boundaries/back-nested"
+      ],
+      "console": {},
+      "samples": [
+        {
+          "i": 0,
+          "ms": 228,
+          "actions": 0,
+          "workers": 1,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 10,
+          "ms": 300249,
+          "actions": 84,
+          "workers": 1,
+          "p95": 1760,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 20,
+          "ms": 600307,
+          "actions": 168,
+          "workers": 1,
+          "p95": 609,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 30,
+          "ms": 900205,
+          "actions": 252,
+          "workers": 1,
+          "p95": 768,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 40,
+          "ms": 1200198,
+          "actions": 336,
+          "workers": 1,
+          "p95": 462,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 50,
+          "ms": 1500200,
+          "actions": 420,
+          "workers": 1,
+          "p95": 440,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 60,
+          "ms": 1800198,
+          "actions": 504,
+          "workers": 1,
+          "p95": 262,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        }
+      ],
+      "performance": {
+        "worker": [
+          122,
+          10
+        ],
+        "perf-01-object": [
+          26,
+          133
+        ],
+        "perf-04-replace": [
+          66,
+          263
+        ],
+        "perf-06-class": [
+          25,
+          164
+        ],
+        "perf-07-builtins": [
+          34,
+          260
+        ],
+        "frames-true": {
+          "duration": 1523,
+          "p95": 22
+        },
+        "frames-false": {
+          "duration": 2035,
+          "p95": 24
+        },
+        "stop": 18,
+        "switch": [
+          146,
+          137,
+          124,
+          127
+        ]
+      },
+      "missing": [],
+      "version": "162.0",
+      "frames": 184
+    },
+    "webkit": {
+      "count": 648,
+      "failed": [
+        "flows/home-settings",
+        "flows/old-settings",
+        "flows/example-settings",
+        "flows/lab-settings",
+        "interaction/focus-pointer",
+        "interaction/focus-touch",
+        "boundaries/error-8-LogL",
+        "boundaries/error-11-Dyna",
+        "boundaries/error-3-甲|乙",
+        "boundaries/error-5-|two",
+        "boundaries/error-7-a\nb ",
+        "boundaries/error-1200-长长长长",
+        "boundaries/back-home",
+        "boundaries/back-course",
+        "boundaries/back-intoLab",
+        "boundaries/back-fork",
+        "boundaries/back-nested",
+        "boundaries/close-choose",
+        "boundaries/close-side",
+        "boundaries/close-dialog",
+        "boundaries/close-query",
+        "boundaries/close-explain",
+        "boundaries/close-course",
+        "boundaries/close-share",
+        "export-detail/dark",
+        "export-detail/paper"
+      ],
+      "console": {
+        "rapid": 154,
+        "performance": 250
+      },
+      "samples": [
+        {
+          "i": 0,
+          "ms": 209,
+          "actions": 0,
+          "workers": 1,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 10,
+          "ms": 300262,
+          "actions": 84,
+          "workers": 1,
+          "p95": 701,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 20,
+          "ms": 600227,
+          "actions": 168,
+          "workers": 1,
+          "p95": 417,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 30,
+          "ms": 900205,
+          "actions": 252,
+          "workers": 1,
+          "p95": 323,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 40,
+          "ms": 1200197,
+          "actions": 336,
+          "workers": 1,
+          "p95": 979,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 50,
+          "ms": 1500196,
+          "actions": 420,
+          "workers": 1,
+          "p95": 578,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 60,
+          "ms": 1800202,
+          "actions": 504,
+          "workers": 1,
+          "p95": 303,
+          "dom": 188,
+          "cards": 3,
+          "heap": null
+        }
+      ],
+      "performance": {
+        "worker": [
+          59,
+          7
+        ],
+        "perf-01-object": [
+          35,
+          85
+        ],
+        "perf-04-replace": [
+          34,
+          84
+        ],
+        "perf-06-class": [
+          34,
+          84
+        ],
+        "perf-07-builtins": [
+          36,
+          87
+        ],
+        "frames-true": {
+          "duration": 1473,
+          "p95": 35
+        },
+        "frames-false": {
+          "duration": 1453,
+          "p95": 34
+        },
+        "stop": 35,
+        "switch": [
+          41,
+          41,
+          52,
+          40
+        ]
+      },
+      "missing": [],
+      "version": "27.2",
+      "frames": 246
+    }
+  }
+}

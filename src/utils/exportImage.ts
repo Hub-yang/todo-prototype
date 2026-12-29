@@ -87,7 +87,10 @@ export async function exportPng(el: HTMLElement, filename: string, options: Expo
     const render = async () => {
       const { toPng } = await import('html-to-image')
       signal?.throwIfAborted()
-      return toPng(frame, { pixelRatio: 2, skipFonts: true })
+      // WebKit 会把角形和圆角合成无法读回的 corner 简写。保留原始半径即可。
+      const includeStyleProperties = Array.from(getComputedStyle(document.documentElement))
+        .filter(name => !name.startsWith('corner-'))
+      return toPng(frame, { pixelRatio: 2, skipFonts: true, includeStyleProperties })
     }
     // 只有仍然有效的任务能走到下载分支，迟到的截图只会被丢弃。
     const data = await withTimeout(render(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS)

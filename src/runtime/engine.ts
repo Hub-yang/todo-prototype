@@ -14,16 +14,28 @@ let shared: ReturnType<typeof newQuickJSWASMModuleFromVariant> | undefined
 // 在用户脚本执行前捕获描述符读取方法，异常本身也可能带访问器。
 const describe = `(() => {
  const get = Object.getOwnPropertyDescriptor
+ const has = Object.hasOwn
+ const proto = Object.getPrototypeOf
+ const internal = InternalError.prototype
+ const slice = Function.prototype.call.bind(String.prototype.slice)
+ const encode = JSON.stringify
  const read = (e, k) => {
+  if (e == null) return ""
   const d = get(e, k)
-  return d && typeof d.value === "string" ? d.value : ""
+  return d && has(d, "value") && typeof d.value === "string" ? slice(d.value, 0, 1024) : ""
  }
- return e => e == null ? "" : read(e,"message") + "|" + read(e,"stack")
+ return e => encode({
+   __proto__: null,
+   message: read(e, "message"),
+   stack: read(e, "stack"),
+   internal: e != null && proto(e) === internal
+ })
 })()`
 
 export async function runGuest(source: string, bootstrap?: string): Promise<GuestResult> {
   const engine = await (shared ??= newQuickJSWASMModuleFromVariant(release))
   const runtime = engine.newRuntime()
+  let interrupted = false
   try {
     runtime.setMemoryLimit(limits.heap)
     runtime.setMaxStackSize(limits.stack)
@@ -35,7 +47,19 @@ export async function runGuest(source: string, bootstrap?: string): Promise<Gues
       try {
         if (bootstrap)
           ctx.unwrapResult(ctx.evalCode(bootstrap, 'observer.js')).dispose()
-        const result = ctx.evalCode(source, 'experiment.js', { type: 'global' })
+        let result
+        try {
+          result = ctx.evalCode(source, 'experiment.js', { type: 'global' })
+        }
+        catch (error) {
+          if (!(error instanceof RangeError && /maximum call stack size exceeded/i.test(error.message)))
+            throw error
+          // WebKit 有时先耗尽宿主栈，WASM 未正常退栈。不可再进入它执行释放逻辑，
+          // 否则 JS_FreeRuntime 会触发断言。会话收到错误后直接终止整个 Worker。
+          interrupted = true
+          shared = undefined
+          return { error: 'runtime', message: 'stack overflow' }
+        }
         if (result.error) {
           return result.error.consume((error) => {
             if (performance.now() >= deadline)
@@ -43,13 +67,14 @@ export async function runGuest(source: string, bootstrap?: string): Promise<Gues
             const detail = ctx.callFunction(explain, ctx.undefined, error)
             if (detail.error)
               detail.error.dispose()
-            const text = detail.error
-              ? ''
-              : (detail.value.consume(v => ctx.getString(v).slice(0, 1024)) ?? '')
-            const [message, stack = ''] = text.split('|')
+            // 只解码上方生成的无原型记录，消息与栈分别限长，互不截断。
+            const { message, stack, internal } = detail.error
+              ? { message: '', stack: '', internal: false }
+              : detail.value.consume(v => JSON.parse(ctx.getString(v)) as { message: string, stack: string, internal: boolean })
             const pos = stack.match(/experiment\.js:(\d+)(?::(\d+))?/)
+            const observer = bootstrap && /^[^\n]*\(observer\.js:\d+/.test(stack)
             return {
-              error: message === 'out of memory' ? 'memory' : 'runtime',
+              error: internal && message === 'out of memory' ? 'memory' : observer ? 'observer' : 'runtime',
               message: message || '脚本抛出异常',
               line: pos ? Number(pos[1]) : undefined,
               column: pos?.[2] ? Number(pos[2]) : undefined,
@@ -66,14 +91,17 @@ export async function runGuest(source: string, bootstrap?: string): Promise<Gues
         })
       }
       finally {
-        explain.dispose()
+        if (!interrupted)
+          explain.dispose()
       }
     }
     finally {
-      ctx.dispose()
+      if (!interrupted)
+        ctx.dispose()
     }
   }
   finally {
-    runtime.dispose()
+    if (!interrupted)
+      runtime.dispose()
   }
 }

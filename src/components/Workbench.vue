@@ -8,7 +8,7 @@ import { useStudio } from '~/composables/useStudio'
 import { useTheme } from '~/composables/useTheme'
 import { replay } from '~/core'
 import { modes } from '~/scenes/studio'
-import { useDisplaySettings, usePlayerKeys } from '../composables/useWorkbench'
+import { useDisplaySettings, usePanelBack, usePlayerKeys } from '../composables/useWorkbench'
 import { motionKey } from './canvas/flowMotion'
 import NodeSearch from './canvas/NodeSearch.vue'
 import ProtoCanvas from './canvas/ProtoCanvas.vue'
@@ -28,6 +28,7 @@ const { playing, step, total, moving, graph, current, progress, loop, rate } = p
 provide(motionKey, progress)
 const { explore, node, dimmed, description, relatedEdges } = useGraphFocus(graph, selected)
 const screen = ref<HTMLElement>()
+usePanelBack(screen)
 const { width } = useElementSize(screen, undefined, { box: 'border-box' })
 const mobile = computed(() => width.value > 0 && width.value <= 710)
 const expanded = ref(false)
@@ -147,19 +148,19 @@ useEventListener(document, 'visibilitychange', () => {
   <main ref="screen" class="px-screen" :class="{ 'wide-map': graphMode === 'map', expanded, focused, 'course': lesson }">
     <header>
       <h2>
-        <button aria-label="原型链课程目录" title="原型链课程目录" @click="edit('courses')">
+        <button aria-haspopup="dialog" aria-label="原型链课程目录" title="原型链课程目录" @click="edit('courses')">
           <i class="i-ph-stack-fill" />Proto
         </button>
       </h2>
       <WorkbenchNav :mode="lesson ? 'course' : 'fast'" />
       <div class="tools">
-        <button title="分享当前步骤" aria-label="分享当前步骤" @click="edit('share')">
+        <button title="分享当前步骤" aria-haspopup="dialog" aria-label="分享当前步骤" @click="edit('share')">
           <i class="i-ph-share-network-bold" /><em>分享</em>
         </button>
-        <button title="导出图片" aria-label="导出图片" @click="edit('export')">
+        <button title="导出图片" aria-haspopup="dialog" aria-label="导出图片" @click="edit('export')">
           <i class="i-ph-download-simple-bold" /><em>导出</em>
         </button>
-        <button title="显示设置" aria-label="显示设置" @click="edit('settings')">
+        <button title="显示设置" aria-haspopup="dialog" aria-label="显示设置" @click="edit('settings')">
           <i class="i-ph-gear-bold" />
         </button>
       </div>
@@ -170,7 +171,7 @@ useEventListener(document, 'visibilitychange', () => {
     </aside>
     <section class="stage">
       <div class="bar">
-        <button title="切换侧栏" aria-label="切换侧栏" :aria-expanded="mobile || focused ? panel === 'code' : !expanded" @click="mobile || focused ? edit('code') : expanded = !expanded">
+        <button title="切换侧栏" aria-label="切换侧栏" :aria-haspopup="mobile || focused ? 'dialog' : undefined" :aria-expanded="mobile || focused ? panel === 'code' : !expanded" @click="mobile || focused ? edit('code') : expanded = !expanded">
           <i class="i-ph-sidebar-bold" />
         </button>
         <select class="quick-scenes" aria-label="原型链场景" :value="lesson ? '' : mode.id" @change="selectMode(modes.find(m => m.id === ($event.target as HTMLSelectElement).value)!.id)">
@@ -181,13 +182,13 @@ useEventListener(document, 'visibilitychange', () => {
             {{ m.title }}
           </option>
         </select>
-        <button data-do="choose" :title="lesson ? '切换课程' : '切换表达式'" @click="edit(lesson ? 'courses' : 'select')">
+        <button aria-haspopup="dialog" data-do="choose" :title="lesson ? '切换课程' : '切换表达式'" @click="edit(lesson ? 'courses' : 'select')">
           <code>{{ lesson ? `${lesson.id.toUpperCase()} · ${lesson.title}` : example.text }}</code><i class="i-ph-caret-down-bold" />
         </button>
         <button v-if="!lesson && mode.id !== 'map'" data-do="own" role="switch" :aria-checked="own" title="给 p1 添加同名方法" @click="choose(mode.id === 'shared' ? 0 : 1, !own)">
           <b />屏蔽 say
         </button>
-        <button data-do="search" title="搜索节点" aria-label="搜索节点" @click="edit('search')">
+        <button data-do="search" title="搜索节点" aria-haspopup="dialog" aria-label="搜索节点" @click="edit('search')">
           <i class="i-ph-magnifying-glass-bold" />
         </button>
         <button data-do="focus" :aria-pressed="focused" :title="focused ? '退出专注' : '专注模式'" :aria-label="focused ? '退出专注' : '专注模式'" @click="focused = !focused">
