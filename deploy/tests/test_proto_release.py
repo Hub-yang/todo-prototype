@@ -6,11 +6,28 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+import rehearsal
 from deploy import studio_gate as gate
 from rehearsal import Station, batch, bundle, quota
 
 POLICY = json.loads((Path(__file__).resolve().parents[1] / "studio_policy.json").read_text())
+
+
+def deny_unlink(directory, attempt):
+    unlink = Path.unlink
+    count = 0
+
+    def interrupt(path, *args, **kwargs):
+        nonlocal count
+        if path.parent == directory:
+            count += 1
+            if count == attempt:
+                raise PermissionError(path)
+        return unlink(path, *args, **kwargs)
+
+    return patch.object(Path, "unlink", interrupt)
 
 
 class ProtoDrills(unittest.TestCase):
@@ -83,6 +100,40 @@ class ProtoDrills(unittest.TestCase):
                 action()
             self.assertEqual(before, site.snapshot())
 
+    def test_d05_generation_changes_before_lock(self):
+        lock = gate.volume_lock
+        for phase in ("upload", "switched"):
+            with self.subTest(phase=phase), tempfile.TemporaryDirectory() as tmp:
+                site = Station(Path(tmp), POLICY)
+                expected = site.generation()
+
+                def next_generation(root):
+                    with patch.object(gate, "volume_lock", lock):
+                        site.install(bundle("B"), interrupt=phase)
+                    return lock(root)
+
+                action = site.rescue if phase == "switched" else site.sweep
+                with patch.object(gate, "volume_lock", next_generation), self.assertRaisesRegex(ValueError, "过期"):
+                    action(expected=expected)
+                self.assertEqual(site.live(), "B" if phase == "switched" else "A")
+                self.assertTrue((site.pending / "upload").is_file())
+                self.assertTrue((site.root / "journal").is_file())
+
+    def test_d05_install_cleanup_belongs_to_its_generation(self):
+        site = self.site
+        sweep = site.sweep
+
+        def late_cleanup(*args, **kwargs):
+            sweep()
+            site.elapse(86400)
+            site.install(bundle("C"), interrupt="upload")
+            sweep(*args, **kwargs)
+
+        with patch.object(site, "sweep", late_cleanup), self.assertRaisesRegex(ValueError, "过期"):
+            site.install(bundle("B"))
+        self.assertEqual(site.pair(), ["B", "A"])
+        self.assertTrue((site.pending / "upload").is_file())
+
     def test_d06_recover_and_withdraw(self):
         for first in (True, False):
             with tempfile.TemporaryDirectory() as tmp:
@@ -102,6 +153,18 @@ class ProtoDrills(unittest.TestCase):
         self.site.elapse(86400)
         self.site.install(bundle("C"))
         self.assertEqual(self.site.pair(), ["C", "B"])
+
+    def test_d07_protect_visible_version_after_rescue(self):
+        site = self.site
+        site.install(bundle("B"), interrupt="switched")
+        site.rescue()
+        site.elapse(86399)
+        with self.assertRaisesRegex(ValueError, "兼容"):
+            site.install(bundle("C"))
+        self.assertEqual(site.pair(), ["A", "Z"])
+        site.elapse(1)
+        site.install(bundle("C"))
+        self.assertEqual(site.pair(), ["C", "A"])
 
     def test_d08_stop_batch(self):
         sites, notified = [], []
@@ -128,9 +191,10 @@ class ProtoDrills(unittest.TestCase):
                 self.assertTrue(site.pending.exists())
                 # 独立进程只能从磁盘判断，原进程没有提供内存中的任务状态。
                 scan = ("from deploy.tests.rehearsal import reconcile; from pathlib import Path; "
-                        "import sys; reconcile(Path(sys.argv[1]), int(sys.argv[2]), rescue=True)")
+                        "import sys; reconcile(Path(sys.argv[1]), int(sys.argv[2]), "
+                        "expected=int(sys.argv[3]), rescue=True)")
                 subprocess.run([sys.executable, "-B", "-c", scan, str(site.root),
-                                str(site.clock + 899)], check=True)
+                                str(site.clock + 899), str(site.generation())], check=True)
                 self.assertFalse(site.pending.exists())
                 self.assertEqual(site.live(), "A")
 
@@ -162,6 +226,90 @@ class ProtoDrills(unittest.TestCase):
         with self.assertRaises(ValueError):
             site.sweep()
         self.assertEqual((site.pending / "upload").read_text(), "different")
+
+    def test_d10_partial_cleanup_revalidates_remaining_files(self):
+        site = self.site
+        site.install(bundle("B"), interrupt="unpack")
+        with deny_unlink(site.pending, 2), self.assertRaises(PermissionError):
+            site.sweep()
+        remaining, = site.pending.iterdir()
+        data = remaining.read_bytes()
+        remaining.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "文件漂移"):
+            site.sweep()
+        self.assertEqual(remaining.read_bytes(), b"changed")
+        remaining.write_bytes(data)
+        site.sweep()
+        site.sweep()
+        self.assertFalse(site.pending.exists())
+        self.assertEqual(site.live(), "A")
+
+    def test_d10_cleanup_after_rescue_checks_restored_version(self):
+        site = self.site
+        site.install(bundle("B"), interrupt="switched")
+        with deny_unlink(site.pending, 1), self.assertRaises(PermissionError):
+            site.rescue()
+        self.assertEqual(site.live(), "A")
+        site.version.write_text("newer")
+        with self.assertRaisesRegex(ValueError, "在役版本漂移"):
+            site.sweep()
+        site.version.write_text("A")
+        site.sweep()
+        self.assertFalse(site.pending.exists())
+        self.assertEqual(site.pair(), ["A", "Z"])
+
+    def test_d10_unremoved_journal_blocks_next_install(self):
+        site = self.site
+        site.install(bundle("B"), interrupt="upload")
+        with deny_unlink(site.root, 1), self.assertRaises(PermissionError):
+            site.sweep()
+        self.assertFalse(site.pending.exists())
+        journal = site.root / "journal"
+        record = journal.read_bytes()
+        with self.assertRaisesRegex(ValueError, "待清理"):
+            site.install(bundle("C"))
+        self.assertEqual(journal.read_bytes(), record)
+        site.sweep()
+        self.assertFalse(journal.exists())
+        site.install(bundle("C"))
+        self.assertEqual(site.pair(), ["C", "A"])
+
+    def test_d10_recovery_interrupted_before_cleanup_record(self):
+        site = self.site
+        site.install(bundle("B"), interrupt="switched")
+        replace = rehearsal.replace_text
+
+        def interrupt(path, text):
+            if path.name == "journal" and json.loads(text)["phase"] == "cleaning":
+                raise PermissionError(path)
+            replace(path, text)
+
+        with patch.object(rehearsal, "replace_text", interrupt), self.assertRaises(PermissionError):
+            site.rescue()
+        self.assertEqual(site.live(), "A")
+        with self.assertRaisesRegex(ValueError, "待恢复"):
+            site.sweep()
+        site.rescue()
+        self.assertEqual(site.pair(), ["A", "Z"])
+        self.assertFalse(site.pending.exists())
+
+    def test_d10_new_file_during_cleanup_is_not_owned(self):
+        site = self.site
+        site.install(bundle("B"), interrupt="upload")
+        replace = rehearsal.replace_text
+        other = site.pending / "unknown"
+
+        def insert_file(path, text):
+            replace(path, text)
+            other.write_text("unowned")
+
+        with patch.object(rehearsal, "replace_text", insert_file), self.assertRaisesRegex(ValueError, "未知对象"):
+            site.sweep()
+        self.assertEqual(other.read_text(), "unowned")
+        self.assertTrue((site.pending / "upload").is_file())
+        other.unlink()
+        site.sweep()
+        self.assertFalse(site.pending.exists())
 
     def test_d10_uncertain_cleanup(self):
         site = self.site

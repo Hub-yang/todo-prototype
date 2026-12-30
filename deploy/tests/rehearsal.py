@@ -2,6 +2,8 @@
 import hashlib
 import io
 import json
+import tempfile
+from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 from deploy import studio_gate as gate
@@ -78,11 +80,13 @@ class Station:
     def install(self, data, interrupt=None, expected=None):
         with gate.volume_lock(self.root):
             self.check(expected)
-            gate.require(not self.pending.exists(), "待清理")
+            gate.require(not any(p.exists() or p.is_symlink()
+                                 for p in (self.pending, self.root / "journal")), "待清理")
             gate.require(self.clock >= self.protect_until, "兼容期内")
             page = self.unpack(data)
             self.start = self.usage()
             gate.advance(self.root, self.generation())
+            generation = self.generation()
             self.pending.mkdir()
             old = self.live()
             for phase, content in (("upload", data), ("unpack", page)):
@@ -91,59 +95,99 @@ class Station:
                     self.record(old, phase)
                     return
             (self.pending / "unpack").replace(self.version)
+            # 入口一旦可见就可能有旧标签，即使随后恢复也要留足兼容期。
+            self.protect_until = self.clock + 86400
             if interrupt == "switched":
                 self.record(old, interrupt)
                 return
             self.backup.write_text(old)
             self.record(old, "complete")
-            self.protect_until = self.clock + 86400
-        self.sweep()
+        self.sweep(expected=generation)
 
     def record(self, old, phase):
         record = dict(generation=self.generation(), old=old, phase=phase, started=self.clock,
-                      live=self.live(), files=identity(self.pending))
-        (self.root / "journal").write_text(json.dumps(record))
+                      live=self.live(), directory=self.pending.stat().st_ino, files=identity(self.pending))
+        replace_text(self.root / "journal", json.dumps(record))
         self.peak = self.usage()
 
     def rescue(self, expected=None):
         self.sweep(expected=expected, rescue=True)
 
     def sweep(self, denied=False, expected=None, rescue=False):
-        self.check(expected)
+        if expected is None:
+            expected = self.generation()
         accepted = self.usage()
-        if reconcile(self.root, self.clock, rescue=rescue, denied=denied):
+        if reconcile(self.root, self.clock, expected=expected, rescue=rescue, denied=denied):
             self.samples.append((self.start, self.peak, accepted, self.usage()))
 
 
+def replace_text(path, value):
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        staging = Path(tmp) / "value"
+        staging.write_text(value)
+        staging.replace(path)
+
+
+def fingerprint(path):
+    gate.require(path.name in ("upload", "unpack") and path.is_file() and not path.is_symlink(), "未知对象")
+    return [path.stat().st_ino, hashlib.sha256(path.read_bytes()).hexdigest()]
+
+
 def identity(directory):
-    files = {}
-    for p in directory.iterdir():
-        gate.require(p.name in ("upload", "unpack") and p.is_file() and not p.is_symlink(), "未知对象")
-        files[p.name] = [p.stat().st_ino, hashlib.sha256(p.read_bytes()).hexdigest()]
+    return {p.name: fingerprint(p) for p in directory.iterdir()}
+
+
+def check_pending(pending, info):
+    # 只有完整验过并登记清理阶段，才允许断点续清剩下的同一批文件。
+    cleaning = info["phase"] == "cleaning"
+    gate.require(not pending.is_symlink(), "目录漂移")
+    if cleaning and not pending.exists():
+        return {}
+    gate.require(pending.is_dir() and pending.stat().st_ino == info["directory"], "目录漂移")
+    files = identity(pending)
+    if cleaning:
+        gate.require(all(info["files"].get(k) == v for k, v in files.items()), "文件漂移")
+    else:
+        gate.require(files == info["files"], "文件漂移")
     return files
 
 
-def reconcile(root, now, *, rescue=False, denied=False):
+def reconcile(root, now, *, expected, rescue=False, denied=False):
     # 只处理演练的三个固定中断点。不明残留一律保留，普通巡检不能切换版本。
     pending, journal, live = root / "pending", root / "journal", root / "live"
     with gate.volume_lock(root):
-        gate.require(not denied and not any(p.is_symlink() for p in (pending, journal, live)), "停止清理")
+        generation = root / "generation"
+        gate.require(not denied and not any(p.is_symlink() for p in (pending, journal, live, generation)), "停止清理")
+        gate.require(expected == int(generation.read_text()), "过期操作")
         if not pending.exists() and not journal.exists():
             return False
-        gate.require(pending.is_dir() and journal.is_file(), "记录不全")
+        gate.require(journal.is_file(), "记录不全")
         info = json.loads(journal.read_text())
         gate.require(0 <= now - info["started"] <= 900, "超期，告警停发")
-        gate.require(int((root / "generation").read_text()) == info["generation"], "代次漂移")
-        gate.require(live.read_text() == info["live"], "在役版本漂移")
-        gate.require(info["files"] == identity(pending), "文件漂移")
-        if info["phase"] == "switched":
+        gate.require(expected == info["generation"], "代次漂移")
+        phase = info["phase"]
+        gate.require(phase in ("upload", "unpack", "switched", "complete", "restoring", "cleaning"), "未知阶段")
+        current = live.read_text()
+        gate.require(current == info["live"] or (phase == "restoring" and current == info["old"]), "在役版本漂移")
+        files = check_pending(pending, info)
+        if phase in ("switched", "restoring"):
             gate.require(rescue, "待恢复")
-            previous = pending / "previous"
-            previous.write_text(info["old"])
-            previous.replace(live)
-        for p in pending.iterdir():
-            p.unlink()
-        pending.rmdir()
+            if phase == "switched":
+                info["phase"] = "restoring"
+                replace_text(journal, json.dumps(info))
+            if current != info["old"]:
+                replace_text(live, info["old"])
+            info["live"] = info["old"]
+        if phase != "cleaning":
+            info["phase"] = "cleaning"
+            replace_text(journal, json.dumps(info))
+            gate.require(check_pending(pending, info) == files, "文件漂移")
+        if pending.exists():
+            for name, stamp in files.items():
+                p = pending / name
+                gate.require(fingerprint(p) == stamp, "文件漂移")
+                p.unlink()
+            pending.rmdir()
         journal.unlink()
         return True
 
