@@ -4,6 +4,7 @@
 
 | 要处理的事 | 先看哪里 | 需要核对什么 |
 |---|---|---|
+| V1.0 本地候选与上线准备 | [执行计划](plans/2026-12-30-v1-release.md)、[交付与回退](reviews/2026-12-30-v1-release.md)、[真机清单](reviews/2026-12-30-v1-local.md) | 区分本地包和正式包，按摘要核对产物、站点配置、升级与回退，跟进真实环境 |
 | 发布前复验与接手 | [专项计划](plans/2026-12-29-release-acceptance.md)、[逐轮记录](reviews/2026-12-29-release-acceptance.md)、[重跑方法](reviews/release-tests/README.md) | 核对自由实验限制、三内核结果、首帧与导出证据及真实发布环境待验项 |
 | 核对案例讲解与实验查询 | [教学修正计划](plans/2026-12-16-teaching-correctness.md)、[复验及截图](reviews/2026-12-16-teaching-correctness.md) | 核对旧步骤编号、自动跟随、记录与路径的区别，防止教学和回放不一致 |
 | 接续原型链自由实验 | [已确认规格](specs/2026-12-16-prototype-workbench.md)、[七批实施计划](plans/2026-12-16-prototype-workbench.md)、[独立预研](reviews/2026-12-16-prototype-lab.md) | 看[七批验收](reviews/2026-12-16-prototype-workbench.md)，核对生成数据、隔离、回放、旧链接和待验边界 |

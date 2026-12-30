@@ -4,6 +4,7 @@ import { limitHistoryWrites } from '../historyWrites'
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.unstubAllGlobals()
 })
 
 it('普通切换即时生效，连续写入合并到最终步骤，保留切页历史', () => {
@@ -78,4 +79,40 @@ it('主动返回后再手动前进，不重放放弃的地址', () => {
   window.dispatchEvent(new PopStateEvent('popstate'))
   vi.advanceTimersByTime(400)
   expect(history.location).toBe('/examples/01?step=1')
+})
+
+it('原生 Hash 深链复用路由位置时，返回距离按浏览器实际跨越的历史项数计算', () => {
+  const navigation = Object.assign(new EventTarget(), { currentEntry: { index: 2 } })
+  vi.stubGlobal('navigation', navigation)
+  const history = createMemoryHistory()
+  const listen = history.listen.bind(history)
+  let reported = 0
+  history.listen = cb => listen((to, from, info) => cb(to, from, { ...info, delta: reported }))
+  const remove = vi.spyOn(navigation, 'removeEventListener')
+  limitHistoryWrites(history)
+  const distances: number[] = []
+  history.listen((_, __, info) => distances.push(info.delta))
+  history.push('/s/b1')
+  history.push('/s/d2')
+  history.push('/examples/04')
+
+  function move(from: number, to: number) {
+    navigation.currentEntry.index = to
+    navigation.dispatchEvent(Object.assign(new Event('currententrychange'), {
+      navigationType: 'traverse',
+      from: { index: from },
+    }))
+    history.go(to - from)
+  }
+
+  // 深链后接一次站内导航，跨两页时路由只记录了站内的一页。
+  reported = -1
+  move(2, 0)
+  reported = 0
+  move(0, 1)
+  navigation.dispatchEvent(Object.assign(new Event('currententrychange'), { navigationType: 'replace' }))
+  history.go(1)
+  expect(distances).toEqual([-2, 1, 0])
+  history.destroy()
+  expect(remove).toHaveBeenCalledWith('currententrychange', expect.any(Function))
 })

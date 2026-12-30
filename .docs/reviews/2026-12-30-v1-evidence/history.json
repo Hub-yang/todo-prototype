@@ -1,0 +1,539 @@
+{
+  "chromium": {
+    "initial": {
+      "back-during-step-burst": true,
+      "round-trip": true,
+      "direct-hash-back": false,
+      "direct-hash-forward": true,
+      "direct-hash-jump": true,
+      "direct-hash-draft": false
+    },
+    "mixed": {
+      "back-during-step-burst": true,
+      "round-trip": true,
+      "direct-hash-back": true,
+      "direct-hash-forward": true,
+      "direct-hash-jump": true,
+      "mixed-hash-jump": false,
+      "direct-hash-draft": true
+    },
+    "fixed": {
+      "back-during-step-burst": true,
+      "round-trip": true,
+      "direct-hash-back": true,
+      "direct-hash-forward": true,
+      "direct-hash-jump": true,
+      "mixed-hash-jump": true,
+      "direct-hash-draft": true
+    },
+    "probes": {
+      "app": {
+        "before": {
+          "hashBefore": "#/examples/01",
+          "hashAfter": "#/examples/01",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        },
+        "after": {
+          "hashBefore": "#/examples/01",
+          "hashAfter": "#/examples/01",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "goto": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "",
+          "indexBefore": 1,
+          "indexAfter": null,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "assign": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "",
+          "indexBefore": 1,
+          "indexAfter": null,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "href": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "",
+          "indexBefore": 1,
+          "indexAfter": null,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "fresh": {
+        "before": {
+          "hashBefore": "#/lab",
+          "hashAfter": "#/lab",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        },
+        "after": {
+          "hashBefore": "#/lab",
+          "hashAfter": "#/lab",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "hash": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "",
+          "indexBefore": 1,
+          "indexAfter": null,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "hash-then-app": {
+        "before": {
+          "hashBefore": "#/lab",
+          "hashAfter": "#/lab",
+          "indexBefore": 2,
+          "indexAfter": 2,
+          "openDialogsAfter": 0,
+          "correct": true
+        },
+        "after": {
+          "hashBefore": "#/lab",
+          "hashAfter": "#/lab",
+          "indexBefore": 2,
+          "indexAfter": 2,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "hash-triple": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/s/b1?step=2",
+          "indexBefore": 3,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 3,
+          "indexAfter": 3,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      }
+    },
+    "zip": {
+      "lab": 34,
+      "brand": 5,
+      "guide": 6
+    }
+  },
+  "firefox": {
+    "initial": {
+      "back-during-step-burst": true,
+      "round-trip": true,
+      "direct-hash-back": false,
+      "direct-hash-forward": true,
+      "direct-hash-jump": true,
+      "direct-hash-draft": false
+    },
+    "mixed": {
+      "back-during-step-burst": true,
+      "round-trip": true,
+      "direct-hash-back": true,
+      "direct-hash-forward": true,
+      "direct-hash-jump": true,
+      "mixed-hash-jump": false,
+      "direct-hash-draft": true
+    },
+    "fixed": {
+      "back-during-step-burst": true,
+      "round-trip": true,
+      "direct-hash-back": true,
+      "direct-hash-forward": true,
+      "direct-hash-jump": true,
+      "mixed-hash-jump": true,
+      "direct-hash-draft": true
+    },
+    "probes": {
+      "app": {
+        "before": {
+          "hashBefore": "#/examples/01",
+          "hashAfter": "#/examples/01",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        },
+        "after": {
+          "hashBefore": "#/examples/01",
+          "hashAfter": "#/examples/01",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "goto": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/",
+          "indexBefore": 1,
+          "indexAfter": 0,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "assign": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/",
+          "indexBefore": 1,
+          "indexAfter": 0,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "href": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/",
+          "indexBefore": 1,
+          "indexAfter": 0,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "fresh": {
+        "before": {
+          "hashBefore": "#/lab",
+          "hashAfter": "#/lab",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        },
+        "after": {
+          "hashBefore": "#/lab",
+          "hashAfter": "#/lab",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "hash": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/",
+          "indexBefore": 1,
+          "indexAfter": 0,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "hash-then-app": {
+        "before": {
+          "hashBefore": "#/lab",
+          "hashAfter": "#/lab",
+          "indexBefore": 2,
+          "indexAfter": 2,
+          "openDialogsAfter": 0,
+          "correct": true
+        },
+        "after": {
+          "hashBefore": "#/lab",
+          "hashAfter": "#/lab",
+          "indexBefore": 2,
+          "indexAfter": 2,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "hash-triple": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/s/b1?step=2",
+          "indexBefore": 3,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 3,
+          "indexAfter": 3,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      }
+    },
+    "zip": {
+      "lab": 34,
+      "brand": 5,
+      "guide": 6
+    }
+  },
+  "webkit": {
+    "initial": {
+      "back-during-step-burst": true,
+      "round-trip": true,
+      "direct-hash-back": false,
+      "direct-hash-forward": true,
+      "direct-hash-jump": true,
+      "direct-hash-draft": false
+    },
+    "mixed": {
+      "back-during-step-burst": true,
+      "round-trip": true,
+      "direct-hash-back": true,
+      "direct-hash-forward": true,
+      "direct-hash-jump": true,
+      "mixed-hash-jump": false,
+      "direct-hash-draft": true
+    },
+    "fixed": {
+      "back-during-step-burst": true,
+      "round-trip": true,
+      "direct-hash-back": true,
+      "direct-hash-forward": true,
+      "direct-hash-jump": true,
+      "mixed-hash-jump": true,
+      "direct-hash-draft": true
+    },
+    "probes": {
+      "app": {
+        "before": {
+          "hashBefore": "#/examples/01",
+          "hashAfter": "#/examples/01",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        },
+        "after": {
+          "hashBefore": "#/examples/01",
+          "hashAfter": "#/examples/01",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "goto": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "",
+          "indexBefore": 1,
+          "indexAfter": null,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "assign": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "",
+          "indexBefore": 1,
+          "indexAfter": null,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "href": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "",
+          "indexBefore": 1,
+          "indexAfter": null,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "fresh": {
+        "before": {
+          "hashBefore": "#/lab",
+          "hashAfter": "#/lab",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        },
+        "after": {
+          "hashBefore": "#/lab",
+          "hashAfter": "#/lab",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "hash": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "",
+          "indexBefore": 1,
+          "indexAfter": null,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 1,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "hash-then-app": {
+        "before": {
+          "hashBefore": "#/lab",
+          "hashAfter": "#/lab",
+          "indexBefore": 2,
+          "indexAfter": 2,
+          "openDialogsAfter": 0,
+          "correct": true
+        },
+        "after": {
+          "hashBefore": "#/lab",
+          "hashAfter": "#/lab",
+          "indexBefore": 2,
+          "indexAfter": 2,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      },
+      "hash-triple": {
+        "before": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/s/b1?step=2",
+          "indexBefore": 3,
+          "indexAfter": 1,
+          "openDialogsAfter": 0,
+          "correct": false
+        },
+        "after": {
+          "hashBefore": "#/examples/04?variant=base&step=3&q=before",
+          "hashAfter": "#/examples/04?variant=base&step=3&q=before",
+          "indexBefore": 3,
+          "indexAfter": 3,
+          "openDialogsAfter": 0,
+          "correct": true
+        }
+      }
+    },
+    "zip": {
+      "lab": 34,
+      "brand": 5,
+      "guide": 6
+    }
+  }
+}

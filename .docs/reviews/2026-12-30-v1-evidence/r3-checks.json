@@ -1,0 +1,334 @@
+{
+  "manifest": "f63e96c4b8de130fed08f603639de45ec6c98e9dec2ce22bd79457799e415472",
+  "entry": "017e90631a76a8a030b9070efcdb4f2c5dd6c66d1459425c8c531cd0d1683146",
+  "limits_ms": {
+    "init": 1500,
+    "warm": 100,
+    "draw": 500,
+    "ready": 800,
+    "switch": 200,
+    "stop": 100,
+    "jump": 100
+  },
+  "core_ms": {
+    "5 20": 0.002625,
+    "15 100": 0.005541,
+    "30 500": 0.003292,
+    "30 布局": 0.077667,
+    "50 1000": 0.005542,
+    "100 5000": 0.010875,
+    "100 布局": 0.213667,
+    "500 5000": 0.054375
+  },
+  "browsers": {
+    "chromium": {
+      "p95_ms": {
+        "init": 50.8,
+        "warm": 3.1,
+        "draw": 35.3,
+        "ready": 85.2,
+        "switch": 51.1,
+        "stop": 35.2,
+        "jump": 35.2
+      },
+      "images": [
+        8,
+        110
+      ],
+      "overviews": [
+        [
+          "d2-1366",
+          {
+            "count": 16,
+            "zoomed": 11,
+            "frames": 17
+          }
+        ],
+        [
+          "d2-1008",
+          {
+            "count": 16,
+            "zoomed": 13,
+            "frames": 17
+          }
+        ],
+        [
+          "d2-390",
+          {
+            "count": 16,
+            "zoomed": 14,
+            "frames": 17
+          }
+        ],
+        [
+          "d2-568",
+          {
+            "count": 16,
+            "zoomed": 8,
+            "frames": 17
+          }
+        ],
+        [
+          "d2-drag-reset",
+          "OK"
+        ],
+        [
+          "map-1366",
+          {
+            "count": 17,
+            "zoomed": 11,
+            "frames": 17
+          }
+        ],
+        [
+          "map-1008",
+          {
+            "count": 17,
+            "zoomed": 13,
+            "frames": 17
+          }
+        ],
+        [
+          "map-390",
+          {
+            "count": 17,
+            "zoomed": 12,
+            "frames": 17
+          }
+        ],
+        [
+          "map-568",
+          {
+            "count": 17,
+            "zoomed": 8,
+            "frames": 17
+          }
+        ],
+        [
+          "map-drag-reset",
+          "OK"
+        ],
+        [
+          "d2-export-dark",
+          212
+        ],
+        [
+          "d2-export-paper",
+          220
+        ]
+      ],
+      "shadow": "1",
+      "slowestVisible": 35,
+      "firstPaintSamples": 521,
+      "animationCaptures": 205,
+      "minutes": 30.00796666666667,
+      "actions": 504
+    },
+    "firefox": {
+      "p95_ms": {
+        "init": 39,
+        "warm": 5,
+        "draw": 51,
+        "ready": 286,
+        "switch": 160,
+        "stop": 38,
+        "jump": 36
+      },
+      "images": [
+        8,
+        110
+      ],
+      "overviews": [
+        [
+          "d2-1366",
+          {
+            "count": 16,
+            "zoomed": 11,
+            "frames": 18
+          }
+        ],
+        [
+          "d2-1008",
+          {
+            "count": 16,
+            "zoomed": 13,
+            "frames": 17
+          }
+        ],
+        [
+          "d2-390",
+          {
+            "count": 16,
+            "zoomed": 14,
+            "frames": 19
+          }
+        ],
+        [
+          "d2-568",
+          {
+            "count": 16,
+            "zoomed": 8,
+            "frames": 18
+          }
+        ],
+        [
+          "d2-drag-reset",
+          "OK"
+        ],
+        [
+          "map-1366",
+          {
+            "count": 17,
+            "zoomed": 11,
+            "frames": 17
+          }
+        ],
+        [
+          "map-1008",
+          {
+            "count": 17,
+            "zoomed": 13,
+            "frames": 18
+          }
+        ],
+        [
+          "map-390",
+          {
+            "count": 17,
+            "zoomed": 12,
+            "frames": 18
+          }
+        ],
+        [
+          "map-568",
+          {
+            "count": 17,
+            "zoomed": 8,
+            "frames": 18
+          }
+        ],
+        [
+          "map-drag-reset",
+          "OK"
+        ],
+        [
+          "d2-export-dark",
+          212
+        ],
+        [
+          "d2-export-paper",
+          220
+        ]
+      ],
+      "shadow": "1",
+      "slowestVisible": 94,
+      "firstPaintSamples": 492,
+      "animationCaptures": 235,
+      "minutes": 30.0031,
+      "actions": 504
+    },
+    "webkit": {
+      "p95_ms": {
+        "init": 67,
+        "warm": 9,
+        "draw": 35,
+        "ready": 86,
+        "switch": 35,
+        "stop": 34,
+        "jump": 35
+      },
+      "images": [
+        8,
+        110
+      ],
+      "overviews": [
+        [
+          "d2-1366",
+          {
+            "count": 16,
+            "zoomed": 11,
+            "frames": 17
+          }
+        ],
+        [
+          "d2-1008",
+          {
+            "count": 16,
+            "zoomed": 13,
+            "frames": 17
+          }
+        ],
+        [
+          "d2-390",
+          {
+            "count": 16,
+            "zoomed": 14,
+            "frames": 17
+          }
+        ],
+        [
+          "d2-568",
+          {
+            "count": 16,
+            "zoomed": 8,
+            "frames": 17
+          }
+        ],
+        [
+          "d2-drag-reset",
+          "OK"
+        ],
+        [
+          "map-1366",
+          {
+            "count": 17,
+            "zoomed": 11,
+            "frames": 17
+          }
+        ],
+        [
+          "map-1008",
+          {
+            "count": 17,
+            "zoomed": 13,
+            "frames": 17
+          }
+        ],
+        [
+          "map-390",
+          {
+            "count": 17,
+            "zoomed": 12,
+            "frames": 17
+          }
+        ],
+        [
+          "map-568",
+          {
+            "count": 17,
+            "zoomed": 8,
+            "frames": 17
+          }
+        ],
+        [
+          "map-drag-reset",
+          "OK"
+        ],
+        [
+          "d2-export-dark",
+          206
+        ],
+        [
+          "d2-export-paper",
+          220
+        ]
+      ],
+      "shadow": "0",
+      "slowestVisible": 84,
+      "firstPaintSamples": 503,
+      "animationCaptures": 396,
+      "minutes": 30.00345,
+      "actions": 504
+    }
+  }
+}

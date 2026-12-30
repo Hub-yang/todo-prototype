@@ -1,0 +1,1157 @@
+{
+  "build": "5bd67b421e74",
+  "desktop": {
+    "default": {
+      "nodes": 16,
+      "edges": 15,
+      "width": 1045,
+      "height": 566,
+      "view": "translate(0px, 0px) scale(1)"
+    },
+    "settings": {
+      "nodes": 16,
+      "edges": 15,
+      "width": 1045,
+      "height": 566,
+      "view": "translate(0px, 0px) scale(1)"
+    },
+    "放大": {
+      "nodes": 15,
+      "edges": 15,
+      "width": 1045,
+      "height": 566,
+      "view": "translate(-94.05px, -50.94px) scale(1.18)"
+    },
+    "缩小": {
+      "nodes": 16,
+      "edges": 15,
+      "width": 1045,
+      "height": 566,
+      "view": "translate(0px, 0px) scale(1)"
+    },
+    "重置布局": {
+      "nodes": 16,
+      "edges": 15,
+      "width": 1045,
+      "height": 566,
+      "view": "translate(0px, 0px) scale(1)"
+    },
+    "focus": {
+      "nodes": 16,
+      "edges": 15,
+      "width": 1366,
+      "height": 628,
+      "view": "translate(0px, 0px) scale(1)"
+    },
+    "unfocus": {
+      "nodes": 13,
+      "edges": 14,
+      "width": 1045,
+      "height": 566,
+      "view": "translate(0px, 0px) scale(1)"
+    },
+    "collapse": {
+      "nodes": 14,
+      "edges": 14,
+      "width": 1366,
+      "height": 566,
+      "view": "translate(0px, 0px) scale(1)"
+    },
+    "expand": {
+      "nodes": 13,
+      "edges": 14,
+      "width": 1045,
+      "height": 566,
+      "view": "translate(0px, 0px) scale(1)"
+    },
+    "searched": {
+      "nodes": 13,
+      "edges": 14,
+      "width": 1045,
+      "height": 566,
+      "view": "translate(0px, 0px) scale(1)"
+    },
+    "shared": {
+      "nodes": 13,
+      "edges": 14,
+      "width": 1045,
+      "height": 566,
+      "view": "translate(0px, 0px) scale(1)"
+    },
+    "preExport": {
+      "nodes": 13,
+      "edges": 14,
+      "width": 1045,
+      "height": 566,
+      "view": "translate(0px, 0px) scale(1)"
+    },
+    "dark": {
+      "live": 13,
+      "host": 13,
+      "svg": 13
+    },
+    "paper": {
+      "live": 13,
+      "host": 13,
+      "svg": 13
+    }
+  },
+  "engines": {
+    "chromium": {
+      "version": "159.0.8154.113",
+      "failed": [
+        "d2-1366",
+        "d2-1008",
+        "d2-390",
+        "d2-568",
+        "d2-drag-reset",
+        "map-1366",
+        "map-1008",
+        "map-390",
+        "map-568",
+        "map-drag-reset",
+        "d2-export-dark",
+        "d2-export-paper"
+      ],
+      "pixels": [
+        "dark Object.prototype 3",
+        "paper Object.prototype 0"
+      ],
+      "counts": [
+        [
+          16,
+          16,
+          13,
+          13,
+          14,
+          13,
+          16,
+          12,
+          9,
+          12
+        ],
+        [
+          16,
+          16,
+          13,
+          13,
+          14,
+          13,
+          16,
+          9,
+          8,
+          9
+        ],
+        [
+          16,
+          16,
+          15,
+          15,
+          16,
+          10,
+          9,
+          10
+        ],
+        [
+          16,
+          16,
+          16,
+          16,
+          16,
+          10,
+          4,
+          10
+        ],
+        [
+          17,
+          17,
+          13,
+          13,
+          15,
+          13,
+          16,
+          12,
+          9,
+          12
+        ],
+        [
+          17,
+          17,
+          13,
+          13,
+          15,
+          13,
+          17,
+          9,
+          8,
+          9
+        ],
+        [
+          17,
+          17,
+          15,
+          15,
+          17,
+          11,
+          8,
+          11
+        ],
+        [
+          17,
+          17,
+          17,
+          17,
+          17,
+          10,
+          4,
+          10
+        ]
+      ],
+      "timeline": [
+        {
+          "w": 1366,
+          "samples": 11,
+          "withoutRoot": 9
+        },
+        {
+          "w": 390,
+          "samples": 18,
+          "withoutRoot": 16
+        },
+        {
+          "w": 568,
+          "samples": 18,
+          "withoutRoot": 0
+        }
+      ]
+    },
+    "firefox": {
+      "version": "162.0",
+      "failed": [
+        "d2-1366",
+        "d2-1008",
+        "d2-390",
+        "d2-568",
+        "d2-drag-reset",
+        "map-1366",
+        "map-1008",
+        "map-390",
+        "map-568",
+        "map-drag-reset",
+        "d2-export-dark",
+        "d2-export-paper"
+      ],
+      "pixels": [
+        "dark Object.prototype 3",
+        "paper Object.prototype 0"
+      ],
+      "counts": [
+        [
+          16,
+          16,
+          13,
+          13,
+          14,
+          13,
+          16,
+          12,
+          9,
+          12
+        ],
+        [
+          16,
+          16,
+          13,
+          13,
+          14,
+          13,
+          16,
+          9,
+          8,
+          9
+        ],
+        [
+          16,
+          16,
+          15,
+          15,
+          16,
+          10,
+          9,
+          10
+        ],
+        [
+          16,
+          16,
+          16,
+          16,
+          16,
+          10,
+          4,
+          10
+        ],
+        [
+          17,
+          17,
+          13,
+          13,
+          15,
+          13,
+          16,
+          12,
+          9,
+          12
+        ],
+        [
+          17,
+          17,
+          13,
+          13,
+          15,
+          13,
+          17,
+          9,
+          8,
+          9
+        ],
+        [
+          17,
+          17,
+          15,
+          15,
+          17,
+          11,
+          8,
+          11
+        ],
+        [
+          17,
+          17,
+          17,
+          17,
+          17,
+          10,
+          4,
+          10
+        ]
+      ],
+      "timeline": [
+        {
+          "w": 1366,
+          "samples": 10,
+          "withoutRoot": 9
+        },
+        {
+          "w": 390,
+          "samples": 23,
+          "withoutRoot": 22
+        },
+        {
+          "w": 568,
+          "samples": 30,
+          "withoutRoot": 0
+        }
+      ]
+    },
+    "webkit": {
+      "version": "27.2",
+      "failed": [
+        "d2-1366",
+        "d2-1008",
+        "d2-390",
+        "d2-568",
+        "d2-drag-reset",
+        "map-1366",
+        "map-1008",
+        "map-390",
+        "map-568",
+        "map-drag-reset",
+        "d2-export-dark",
+        "d2-export-paper"
+      ],
+      "pixels": [
+        "dark Object.prototype 3",
+        "paper Object.prototype 0"
+      ],
+      "counts": [
+        [
+          16,
+          16,
+          13,
+          13,
+          14,
+          13,
+          16,
+          12,
+          9,
+          12
+        ],
+        [
+          16,
+          16,
+          13,
+          13,
+          14,
+          13,
+          16,
+          9,
+          8,
+          9
+        ],
+        [
+          16,
+          16,
+          15,
+          15,
+          16,
+          10,
+          9,
+          10
+        ],
+        [
+          16,
+          16,
+          16,
+          16,
+          16,
+          10,
+          4,
+          10
+        ],
+        [
+          17,
+          17,
+          13,
+          13,
+          15,
+          13,
+          16,
+          12,
+          9,
+          12
+        ],
+        [
+          17,
+          17,
+          13,
+          13,
+          15,
+          13,
+          17,
+          9,
+          8,
+          9
+        ],
+        [
+          17,
+          17,
+          15,
+          15,
+          17,
+          11,
+          8,
+          11
+        ],
+        [
+          17,
+          17,
+          17,
+          17,
+          17,
+          10,
+          4,
+          10
+        ]
+      ],
+      "timeline": [
+        {
+          "w": 1366,
+          "samples": 17,
+          "withoutRoot": 16
+        },
+        {
+          "w": 390,
+          "samples": 31,
+          "withoutRoot": 30
+        },
+        {
+          "w": 568,
+          "samples": 37,
+          "withoutRoot": 0
+        }
+      ]
+    }
+  },
+  "transitions": [
+    {
+      "label": "d2",
+      "w": 1366,
+      "h": 820,
+      "count": 16,
+      "steps": [
+        {
+          "phase": "start",
+          "n": 16
+        },
+        {
+          "phase": "focus",
+          "n": 16
+        },
+        {
+          "phase": "exit",
+          "n": 13,
+          "missing": [
+            "Object.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "reset",
+          "n": 13,
+          "missing": [
+            "Object.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "wide",
+          "n": 14,
+          "missing": [
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "side",
+          "n": 13,
+          "missing": [
+            "Object.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "large",
+          "n": 16
+        },
+        {
+          "phase": "restore",
+          "n": 12,
+          "missing": [
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "zoom",
+          "n": 9,
+          "missing": [
+            "Array",
+            "Array.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "[1, 2, 3]"
+          ]
+        },
+        {
+          "phase": "fit",
+          "n": 12,
+          "missing": [
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "d2",
+      "w": 1008,
+      "h": 706,
+      "count": 16,
+      "steps": [
+        {
+          "phase": "start",
+          "n": 16
+        },
+        {
+          "phase": "focus",
+          "n": 16
+        },
+        {
+          "phase": "exit",
+          "n": 13,
+          "missing": [
+            "Object.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "reset",
+          "n": 13,
+          "missing": [
+            "Object.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "wide",
+          "n": 14,
+          "missing": [
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "side",
+          "n": 13,
+          "missing": [
+            "Object.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "large",
+          "n": 16
+        },
+        {
+          "phase": "restore",
+          "n": 9,
+          "missing": [
+            "Object.prototype",
+            "Error",
+            "Error.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "zoom",
+          "n": 8,
+          "missing": [
+            "Object.prototype",
+            "Error",
+            "Error.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "[1, 2, 3]"
+          ]
+        },
+        {
+          "phase": "fit",
+          "n": 9,
+          "missing": [
+            "Object.prototype",
+            "Error",
+            "Error.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "d2",
+      "w": 390,
+      "h": 844,
+      "count": 16,
+      "steps": [
+        {
+          "phase": "start",
+          "n": 16
+        },
+        {
+          "phase": "focus",
+          "n": 16
+        },
+        {
+          "phase": "exit",
+          "n": 15,
+          "missing": [
+            "Object.prototype"
+          ]
+        },
+        {
+          "phase": "reset",
+          "n": 15,
+          "missing": [
+            "Object.prototype"
+          ]
+        },
+        {
+          "phase": "large",
+          "n": 16
+        },
+        {
+          "phase": "restore",
+          "n": 10,
+          "missing": [
+            "Object.prototype",
+            "Error",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "zoom",
+          "n": 9,
+          "missing": [
+            "Object.prototype",
+            "Error",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "[1, 2, 3]"
+          ]
+        },
+        {
+          "phase": "fit",
+          "n": 10,
+          "missing": [
+            "Object.prototype",
+            "Error",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "d2",
+      "w": 568,
+      "h": 320,
+      "count": 16,
+      "steps": [
+        {
+          "phase": "start",
+          "n": 16
+        },
+        {
+          "phase": "focus",
+          "n": 16
+        },
+        {
+          "phase": "exit",
+          "n": 16
+        },
+        {
+          "phase": "reset",
+          "n": 16
+        },
+        {
+          "phase": "large",
+          "n": 16
+        },
+        {
+          "phase": "restore",
+          "n": 10,
+          "missing": [
+            "Error",
+            "Error.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "zoom",
+          "n": 4,
+          "missing": [
+            "Object.prototype",
+            "Array",
+            "Array.prototype",
+            "String",
+            "String.prototype",
+            "Error",
+            "Error.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "[1, 2, 3]"
+          ]
+        },
+        {
+          "phase": "fit",
+          "n": 10,
+          "missing": [
+            "Error",
+            "Error.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "map",
+      "w": 1366,
+      "h": 820,
+      "count": 17,
+      "steps": [
+        {
+          "phase": "start",
+          "n": 17
+        },
+        {
+          "phase": "focus",
+          "n": 17
+        },
+        {
+          "phase": "exit",
+          "n": 13,
+          "missing": [
+            "Set",
+            "Set.prototype",
+            "Object.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "reset",
+          "n": 13,
+          "missing": [
+            "Set",
+            "Set.prototype",
+            "Object.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "wide",
+          "n": 15,
+          "missing": [
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "side",
+          "n": 13,
+          "missing": [
+            "Set",
+            "Set.prototype",
+            "Object.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "large",
+          "n": 16,
+          "missing": [
+            "null"
+          ]
+        },
+        {
+          "phase": "restore",
+          "n": 12,
+          "missing": [
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "zoom",
+          "n": 9,
+          "missing": [
+            "arr",
+            "Array",
+            "Array.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "fit",
+          "n": 12,
+          "missing": [
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "null"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "map",
+      "w": 1008,
+      "h": 706,
+      "count": 17,
+      "steps": [
+        {
+          "phase": "start",
+          "n": 17
+        },
+        {
+          "phase": "focus",
+          "n": 17
+        },
+        {
+          "phase": "exit",
+          "n": 13,
+          "missing": [
+            "Set",
+            "Set.prototype",
+            "Object.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "reset",
+          "n": 13,
+          "missing": [
+            "Set",
+            "Set.prototype",
+            "Object.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "wide",
+          "n": 15,
+          "missing": [
+            "Set",
+            "Set.prototype"
+          ]
+        },
+        {
+          "phase": "side",
+          "n": 13,
+          "missing": [
+            "Set",
+            "Set.prototype",
+            "Object.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "large",
+          "n": 17
+        },
+        {
+          "phase": "restore",
+          "n": 9,
+          "missing": [
+            "Error",
+            "Error.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "Object.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "zoom",
+          "n": 8,
+          "missing": [
+            "arr",
+            "Error",
+            "Error.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "Object.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "fit",
+          "n": 9,
+          "missing": [
+            "Error",
+            "Error.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "Object.prototype",
+            "null"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "map",
+      "w": 390,
+      "h": 844,
+      "count": 17,
+      "steps": [
+        {
+          "phase": "start",
+          "n": 17
+        },
+        {
+          "phase": "focus",
+          "n": 17
+        },
+        {
+          "phase": "exit",
+          "n": 15,
+          "missing": [
+            "Object.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "reset",
+          "n": 15,
+          "missing": [
+            "Object.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "large",
+          "n": 17
+        },
+        {
+          "phase": "restore",
+          "n": 11,
+          "missing": [
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "Object.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "zoom",
+          "n": 8,
+          "missing": [
+            "arr",
+            "Array",
+            "Array.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "Object.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "fit",
+          "n": 11,
+          "missing": [
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "Object.prototype",
+            "null"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "map",
+      "w": 568,
+      "h": 320,
+      "count": 17,
+      "steps": [
+        {
+          "phase": "start",
+          "n": 17
+        },
+        {
+          "phase": "focus",
+          "n": 17
+        },
+        {
+          "phase": "exit",
+          "n": 17
+        },
+        {
+          "phase": "reset",
+          "n": 17
+        },
+        {
+          "phase": "large",
+          "n": 17
+        },
+        {
+          "phase": "restore",
+          "n": 10,
+          "missing": [
+            "Error",
+            "Error.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "zoom",
+          "n": 4,
+          "missing": [
+            "arr",
+            "Array",
+            "Array.prototype",
+            "String",
+            "String.prototype",
+            "Error",
+            "Error.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "Object.prototype",
+            "null"
+          ]
+        },
+        {
+          "phase": "fit",
+          "n": 10,
+          "missing": [
+            "Error",
+            "Error.prototype",
+            "Map",
+            "Map.prototype",
+            "Set",
+            "Set.prototype",
+            "null"
+          ]
+        }
+      ]
+    }
+  ]
+}

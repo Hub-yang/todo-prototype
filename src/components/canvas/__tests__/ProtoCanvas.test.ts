@@ -1,7 +1,7 @@
 import type { GraphState } from '~/core'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { reactive } from 'vue'
+import { reactive, watch } from 'vue'
 import { graphBounds, layout } from '~/core'
 import ProtoCanvas from '../ProtoCanvas.vue'
 
@@ -267,6 +267,47 @@ describe('protoCanvas', () => {
     store.areNodesInitialized = true
     await w.vm.$nextTick()
     expect(w.findComponent({ name: 'VueFlow' }).props('onlyRenderVisibleElements')).toBe(true)
+  })
+
+  async function trackCulling() {
+    const w = mountCanvas({ enableVisibilityCulling: true })
+    w.vm.onNodesReady()
+    await w.vm.$nextTick()
+    const flow = w.getComponent({ name: 'VueFlow' })
+    const changes: boolean[] = []
+    const stop = watch(() => flow.props('onlyRenderVisibleElements'), value => changes.push(value))
+    return { w, changes, stop }
+  }
+
+  it('重排时让屏外节点跟上新坐标，再恢复裁剪，单纯高亮不触发重排', async () => {
+    const { w, changes, stop } = await trackCulling()
+
+    await w.setProps({ highlightedNodes: ['p1'] })
+    await w.vm.$nextTick()
+    expect(changes).toEqual([])
+
+    await w.setProps({ graph: { ...graph, edges: [] } })
+    await flushPromises()
+    expect(changes).toEqual([false, true])
+    stop()
+    w.unmount()
+  })
+
+  it('重置拖出视口的节点时重新挂载，未拖动时无需重挂', async () => {
+    const { w, changes, stop } = await trackCulling()
+
+    w.vm.resetLayout()
+    await w.vm.$nextTick()
+    expect(changes).toEqual([])
+
+    const first = (w.vm.nodes as PosNode[])[0]
+    first.position.x = -1000
+    w.vm.markDragged(first.id)
+    w.vm.resetLayout()
+    await flushPromises()
+    expect(changes).toEqual([false, true])
+    stop()
+    w.unmount()
   })
 
   it('自动适配时在画布四周保留箭头与标签间距', () => {

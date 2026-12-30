@@ -24,9 +24,10 @@ const expected = {
   rapid: 2,
   input: 5,
   performance: 9,
-  navigation: 2,
+  navigation: 7,
   stack: 15,
   'first-paint': 18,
+  overviews: 12,
   soak: 68,
 }
 const summary = { build, expected, engines: {} }

@@ -19,7 +19,7 @@ for browser in $engines; do
   test_one "$browser" soak &
   long_jobs="$long_jobs $!"
   (
-    for name in control teaching flows lab lifecycle limits environment screens interaction motion boundaries images export-detail rapid input navigation stack first-paint
+    for name in control teaching flows lab lifecycle limits environment screens interaction motion boundaries images export-detail rapid input navigation stack first-paint overviews
     do test_one "$browser" "$name"
     done
   ) &

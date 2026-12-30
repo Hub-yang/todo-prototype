@@ -88,7 +88,19 @@ const flow = ref<VueFlowStore | null>(null)
  */
 const nodesReady = ref(false)
 const firstFit = ref(false)
-const cullingActive = computed(() => props.enableVisibilityCulling && nodesReady.value)
+const reflowing = ref(false)
+const cullingActive = computed(() => props.enableVisibilityCulling && nodesReady.value && !reflowing.value)
+
+// Vue Flow 只在节点挂载时同步裁剪所用的坐标。重排时让屏外节点也更新一次，
+// 否则它们可能一直按旧坐标被裁掉，重置和导出时也会缺失。
+function refreshCulledNodes() {
+  if (!cullingActive.value)
+    return
+  reflowing.value = true
+  nextTick(() => {
+    reflowing.value = false
+  })
+}
 
 function onNodesReady() {
   nodesReady.value = true
@@ -225,6 +237,8 @@ watch(targetNodes, (next, last) => {
   })
   const idsChanged = next.length !== kept.size || next.some(n => !kept.has(n.id))
   const changed = next.some(n => original.get(n.id)?.x !== n.position.x || original.get(n.id)?.y !== n.position.y)
+  if (changed)
+    refreshCulledNodes()
   if (idsChanged || (!props.mode && changed && !manual && !props.selected)) {
     nextTick(() => {
       if (!props.selected)
@@ -336,6 +350,8 @@ const edges = computed<Edge[]>(() => props.graph.edges.map((edge) => {
 /** 用户拖乱之后，一键回到布局算法给出的构图，并解除全部位置锁定 */
 function resetLayout() {
   previous = undefined
+  if (draggedIds.size)
+    refreshCulledNodes()
   draggedIds.clear()
   nodes.value = targetNodes.value.map(n => ({ ...n, position: { ...n.position } }))
   fitAll()

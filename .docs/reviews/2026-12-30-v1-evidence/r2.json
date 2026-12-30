@@ -1,0 +1,381 @@
+{
+  "build": "039c6a8475e6",
+  "expected": {
+    "control": 1,
+    "teaching": 301,
+    "flows": 52,
+    "lab": 34,
+    "lifecycle": 7,
+    "limits": 28,
+    "environment": 6,
+    "screens": 90,
+    "interaction": 16,
+    "motion": 3,
+    "boundaries": 20,
+    "images": 2,
+    "export-detail": 4,
+    "rapid": 2,
+    "input": 5,
+    "performance": 9,
+    "navigation": 2,
+    "stack": 15,
+    "first-paint": 18,
+    "overviews": 12,
+    "soak": 68
+  },
+  "engines": {
+    "chromium": {
+      "count": 695,
+      "failed": [],
+      "console": {},
+      "verifiedPreloads": [],
+      "samples": [
+        {
+          "i": 0,
+          "ms": 528,
+          "actions": 0,
+          "workers": 1,
+          "dom": 197,
+          "cards": 3,
+          "heap": 8677142,
+          "afterGC": 6256924
+        },
+        {
+          "i": 10,
+          "ms": 300196,
+          "actions": 84,
+          "workers": 1,
+          "p95": 284,
+          "dom": 197,
+          "cards": 3,
+          "heap": 20187074
+        },
+        {
+          "i": 20,
+          "ms": 600200,
+          "actions": 168,
+          "workers": 1,
+          "p95": 280,
+          "dom": 197,
+          "cards": 3,
+          "heap": 8500013
+        },
+        {
+          "i": 30,
+          "ms": 900208,
+          "actions": 252,
+          "workers": 1,
+          "p95": 187,
+          "dom": 197,
+          "cards": 3,
+          "heap": 8714032
+        },
+        {
+          "i": 40,
+          "ms": 1200199,
+          "actions": 336,
+          "workers": 1,
+          "p95": 185,
+          "dom": 197,
+          "cards": 3,
+          "heap": 21043346
+        },
+        {
+          "i": 50,
+          "ms": 1500189,
+          "actions": 420,
+          "workers": 1,
+          "p95": 183,
+          "dom": 197,
+          "cards": 3,
+          "heap": 23214377
+        },
+        {
+          "i": 60,
+          "ms": 1800461,
+          "actions": 504,
+          "workers": 1,
+          "p95": 239,
+          "dom": 197,
+          "cards": 3,
+          "heap": 9185265,
+          "afterGC": 9063154
+        }
+      ],
+      "performance": {
+        "worker": [
+          19.6,
+          3.1
+        ],
+        "perf-01-object": [
+          34.1,
+          83.9
+        ],
+        "perf-04-replace": [
+          34.3,
+          84.1
+        ],
+        "perf-06-class": [
+          34.2,
+          84.2
+        ],
+        "perf-07-builtins": [
+          34,
+          83.8
+        ],
+        "frames-true": {
+          "duration": 985,
+          "p95": 34.2
+        },
+        "frames-false": {
+          "duration": 952,
+          "p95": 34.3
+        },
+        "stop": 34.3,
+        "switch": [
+          34.4,
+          34.3,
+          34.5,
+          34.2
+        ]
+      },
+      "missing": [],
+      "version": "159.0.8154.113",
+      "frames": 215
+    },
+    "firefox": {
+      "count": 695,
+      "failed": [],
+      "console": {},
+      "verifiedPreloads": [],
+      "samples": [
+        {
+          "i": 0,
+          "ms": 204,
+          "actions": 0,
+          "workers": 1,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 10,
+          "ms": 300202,
+          "actions": 84,
+          "workers": 1,
+          "p95": 343,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 20,
+          "ms": 600194,
+          "actions": 168,
+          "workers": 1,
+          "p95": 314,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 30,
+          "ms": 900202,
+          "actions": 252,
+          "workers": 1,
+          "p95": 295,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 40,
+          "ms": 1200194,
+          "actions": 336,
+          "workers": 1,
+          "p95": 294,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 50,
+          "ms": 1500203,
+          "actions": 420,
+          "workers": 1,
+          "p95": 271,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 60,
+          "ms": 1800202,
+          "actions": 504,
+          "workers": 1,
+          "p95": 241,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        }
+      ],
+      "performance": {
+        "worker": [
+          39,
+          5
+        ],
+        "perf-01-object": [
+          24,
+          135
+        ],
+        "perf-04-replace": [
+          33,
+          156
+        ],
+        "perf-06-class": [
+          31,
+          156
+        ],
+        "perf-07-builtins": [
+          37,
+          147
+        ],
+        "frames-true": {
+          "duration": 967,
+          "p95": 18
+        },
+        "frames-false": {
+          "duration": 969,
+          "p95": 18
+        },
+        "stop": 17,
+        "switch": [
+          109,
+          130,
+          114,
+          117
+        ]
+      },
+      "missing": [],
+      "version": "162.0",
+      "frames": 271
+    },
+    "webkit": {
+      "count": 695,
+      "failed": [],
+      "console": {},
+      "verifiedPreloads": [],
+      "samples": [
+        {
+          "i": 0,
+          "ms": 204,
+          "actions": 0,
+          "workers": 1,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 10,
+          "ms": 300194,
+          "actions": 84,
+          "workers": 1,
+          "p95": 262,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 20,
+          "ms": 600196,
+          "actions": 168,
+          "workers": 1,
+          "p95": 267,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 30,
+          "ms": 900215,
+          "actions": 252,
+          "workers": 1,
+          "p95": 186,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 40,
+          "ms": 1200198,
+          "actions": 336,
+          "workers": 1,
+          "p95": 185,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 50,
+          "ms": 1500195,
+          "actions": 420,
+          "workers": 1,
+          "p95": 188,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        },
+        {
+          "i": 60,
+          "ms": 1800204,
+          "actions": 504,
+          "workers": 1,
+          "p95": 233,
+          "dom": 197,
+          "cards": 3,
+          "heap": null
+        }
+      ],
+      "performance": {
+        "worker": [
+          44,
+          7
+        ],
+        "perf-01-object": [
+          34,
+          85
+        ],
+        "perf-04-replace": [
+          34,
+          84
+        ],
+        "perf-06-class": [
+          34,
+          84
+        ],
+        "perf-07-builtins": [
+          35,
+          84
+        ],
+        "frames-true": {
+          "duration": 952,
+          "p95": 34
+        },
+        "frames-false": {
+          "duration": 942,
+          "p95": 34
+        },
+        "stop": 35,
+        "switch": [
+          48,
+          34,
+          45,
+          35
+        ]
+      },
+      "missing": [],
+      "version": "27.2",
+      "frames": 348
+    }
+  }
+}

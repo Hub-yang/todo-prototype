@@ -9,6 +9,25 @@ export function limitHistoryWrites(history: RouterHistory) {
   const push = history.push.bind(history)
   const replace = history.replace.bind(history)
   const destroy = history.destroy.bind(history)
+  const listen = history.listen.bind(history)
+
+  // 同一标签粘贴 Hash 链接时，Vue Router 可能沿用上一项的位置。
+  // 位置差为零或偏小时，关闭弹窗会回到错误的地址。优先用浏览器实际跨越的项数。
+  const navigation = window.navigation
+  let traversal = 0
+  function onEntryChange(event: NavigationCurrentEntryChangeEvent) {
+    const current = navigation.currentEntry
+    traversal = event.navigationType === 'traverse' && current && current.index >= 0 && event.from.index >= 0
+      ? current.index - event.from.index
+      : 0
+  }
+  if (navigation) {
+    navigation.addEventListener('currententrychange', onEntryChange)
+    history.listen = callback => listen((to, from, info) => {
+      callback(to, from, traversal && traversal !== info.delta ? { ...info, delta: traversal } : info)
+    })
+  }
+
   let available = burst
   let updated = Date.now()
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -69,6 +88,7 @@ export function limitHistoryWrites(history: RouterHistory) {
     window.addEventListener('popstate', restore, { once: true })
   })
   history.destroy = () => {
+    navigation?.removeEventListener('currententrychange', onEntryChange)
     cancel()
     destroy()
   }

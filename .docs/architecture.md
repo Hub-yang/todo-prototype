@@ -38,7 +38,7 @@
   [ESLint 配置](../eslint.config.js)拦截 Vue、Vue Router、VueUse 和 Vue Flow 导入，浏览器全局 API 依赖还需在评审中检查。
 - **`src/scenes/` 保留 13 个独立课程数据文件和首页演示生成器。** 每个场景都有对应的
   `__tests__/*.test.ts` 断言内容正确性（见下文「测试分层」）。
-- **`src/components/canvas/` 集中管理 Vue Flow。** [ProtoCanvas](../src/components/canvas/ProtoCanvas.vue)负责节点拖动、视口适配、聚焦与裁剪。搜索由工具栏唤起，12 个以上节点的图在测量完成后开启可见性裁剪。
+- **`src/components/canvas/` 集中管理 Vue Flow。** [ProtoCanvas](../src/components/canvas/ProtoCanvas.vue)负责节点拖动、视口适配、聚焦与裁剪。搜索由工具栏唤起，节点数达到 12 后，课程与演示在测量完成时开启可见性裁剪，案例和实验还要求缩放比例至少为 0.5。坐标重排或重置拖动位置时暂时关闭裁剪，等待一次 Vue 更新，避免屏外节点因保留旧坐标而在恢复全景和导出时缺失。见[重排回归记录](reviews/2026-12-30-v1-release.md)。
 
 ## 数据模型
 
