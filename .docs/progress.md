@@ -1,5 +1,7 @@
 # 进度与待办
 
+2026-12-30 [首批接入记录](reviews/2026-12-30-studio-ad.md)对应[部署设计](specs/2026-12-30-studio-deployment.md)及[实施计划](plans/2026-12-30-studio-deployment.md)。已完成本地基线、统一检查适配和隔离演练。分支保护与首次合入以[实际 PR](https://github.com/Hub-yang/todo-prototype/pulls?q=is%3Apr+head%3Adev+base%3Amain)及其同版检查为准。当前工作流只检查。首发、托管、迁仓、真机和生产审批仍需另行落实。
+
 2026-12-30 [V1.0 发布准备](plans/2026-12-30-v1-release.md)已完成本地部分。以 `6f04635` 和本轮工作区生成 `proto-v1.0-rc.2-local`，入口 `017e90631a76`，实际文件放在忽略目录 `releases/`，根目录旧 dist 未使用。修复全景重排和导出缺节点、同页深链返回错位、旧版 Node 可能跳过校验的问题。619 项单测、6 组基准和本地两版切换与回退通过。三轮验收后，末轮 Chrome、Firefox、WebKit 各 700 项通过，各长测 30 分钟、504 次操作，零缺项、零意外控制台记录。见[验收报告](reviews/2026-12-30-v1-release.md)、[真机清单](reviews/2026-12-30-v1-local.md)和[复跑方法](reviews/release-tests/README.md)。此包禁止收录，不直接公开。
 
 2026-12-29 [发布前专项验收](reviews/2026-12-29-release-acceptance.md)完成四轮本机验证。基线 `22ecb73`，已修复自由实验、历史导航、焦点、导出和画布首帧共 11 类问题。末轮 Chrome、Firefox、WebKit 各 683 项通过，各长测 30 分钟。577 项单测、6 组基准、类型、Lint 和生产构建通过。见[实施计划](plans/2026-12-29-release-acceptance.md)和[复验脚本](reviews/release-tests/README.md)。实际发布仍需下方待验条件。
@@ -49,7 +51,7 @@
 
 ## 当前待验
 
-本地制包阶段已确认收尾。`dev` 和 `main` 的推送检查见 [GitHub Actions](https://github.com/Hub-yang/todo-prototype/actions/workflows/release.yml)，按分支和提交号核对结果。推送仅触发校验，不生成正式候选或部署站点。
+本地制包阶段已确认收尾。`dev` 和 `main` 的推送检查见 [GitHub Actions](https://github.com/Hub-yang/todo-prototype/actions/workflows/deploy.yml)，按分支和提交号核对结果。推送仅触发校验，不生成正式候选或部署站点。
 
 - 系统 Safari、iOS 与 Android 真机、Windows 常驻滚动条、低端设备与读屏器。重点确认小尺寸控件、软键盘、手势、焦点、系统剪贴板及文件保存。
 - 域名和托管方式确定后，用确认的 HTTPS 地址和干净提交生成正式候选，重跑验收，在受控预发布核对可信证书、访问限制、响应头、缓存、分享、Worker、WASM、版本切换与回退。正式发布另行授权。详见[V1 验收与待验](reviews/2026-12-30-v1-release.md)。
