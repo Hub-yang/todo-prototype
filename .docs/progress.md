@@ -1,6 +1,10 @@
 # 进度与待办
 
-2026-12-31 [个人服务器接入](plans/2026-12-31-baota-deployment.md#c-个人站点验收)已核对宝塔配置、可信 HTTPS、专用部署权限和个人仓环境。`https://proto-js.huberyyang.site` 当前仅显示维护页。已用无业务样包完成受限传输、切换和回退，自动发布关闭。[同版复核](plans/2026-12-31-baota-deployment.md#c4-同版复核)补齐共享文件恢复和短暂退役的清理保护，638 项前端、75 项 Python 测试通过。受保护合入结果按[个人仓 PR](https://github.com/Hub-yang/todo-prototype/pulls?q=is%3Apr+head%3Adev+base%3Amain)与下方分支检查核对。未发布应用。
+2026-12-31 [正式站](https://proto-js.huberyyang.site/)已上线。[个人仓 publish](https://github.com/Hub-yang/todo-prototype/actions/runs/52891642294)启用已验候选 `3407480`，未重新打包。上线即刻及第 5、15 分钟复查均通过，27 份文件摘要与验收版一致。见[首发核对记录](plans/2026-12-31-baota-deployment.md#d-公开首发)。自动发布关闭。
+
+2026-12-31 [D 真机前验收](plans/2026-12-31-baota-deployment.md#d-真机前验收)通过。[个人仓 prepare](https://github.com/Hub-yang/todo-prototype/actions/runs/52886457296)仅准备了 `3407480` 的一个候选。三内核各 700 项、30 分钟长测及本机新旧页面切换通过。受限 HTTPS 上已核对 27 份文件的鉴权和摘要，13 课、8 案例、自由实验停止与恢复、PNG 导出均通过。当时正式站保持维护页。
+
+2026-12-31 [个人服务器接入](plans/2026-12-31-baota-deployment.md#c-个人站点验收)已核对宝塔配置、可信 HTTPS、专用部署权限和个人仓环境。`https://proto-js.huberyyang.site` 当时仅显示维护页。已用无业务样包完成受限传输、切换和回退，自动发布关闭。[同版复核](plans/2026-12-31-baota-deployment.md#c4-同版复核)补齐共享文件恢复和短暂退役的清理保护，638 项前端、75 项 Python 测试通过。受保护合入结果按[个人仓 PR](https://github.com/Hub-yang/todo-prototype/pulls?q=is%3Apr+head%3Adev+base%3Amain)与下方分支检查核对。该阶段未发布应用。
 
 2026-12-31 [本地制包](plans/2026-12-31-baota-deployment.md#a-本机验收)与[隔离发布演练](plans/2026-12-31-baota-deployment.md#b-本机验收)通过。已修复[独立评审](plans/2026-12-31-baota-deployment.md#独立评审与复验)发现的共享资源恢复、策略校验及过期版本处理问题。638 项前端、70 项 Python 测试通过，已暂停 Cloudflare 路线。
 
@@ -60,7 +64,7 @@
 按分支和提交号核对 `dev`、`main` 的 [GitHub Actions](https://github.com/Hub-yang/todo-prototype/actions/workflows/deploy.yml) 检查记录。默认推送只检查。手工准备、发布和回退见[个人站点操作约定](plans/2026-12-31-baota-deployment.md#个人站点操作约定)。
 
 - 系统 Safari、iOS 与 Android 真机、Windows 常驻滚动条、低端设备与读屏器。重点确认小尺寸控件、软键盘、手势、焦点、系统剪贴板及文件保存。
-- [个人服务器部署](plans/2026-12-31-baota-deployment.md)下一步为 D。经确认后使用已通过检查的 `main` 手工准备正式候选，验证受限预览和同版浏览器回归。沿用 [V1 验收条件](reviews/2026-12-30-v1-release.md#域名和托管确定后)，真机由用户验收，公开首发单独确认。
+- [个人服务器部署](plans/2026-12-31-baota-deployment.md#d-公开首发)已按用户决定先上线，等待正式站真机反馈。受限预览和专用凭据暂时保留，撤除另行确认。
 
 ## 走查问题处理
 
