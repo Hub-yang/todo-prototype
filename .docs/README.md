@@ -4,7 +4,8 @@
 
 | 要处理的事 | 先看哪里 | 需要核对什么 |
 |---|---|---|
-| 工作室统一部署接入 | [站点设计与例外](specs/2026-12-30-studio-deployment.md)、[实施计划与逐站审查](plans/2026-12-30-studio-deployment.md)、[首批接入记录](reviews/2026-12-30-studio-ad.md) | 确认 PR 保护、首发基线、生产冻结状态、同包验收和撤下条件。计划不代表已实施或获准上线 |
+| 个人服务器部署（当前方向） | [GitHub Actions 与宝塔计划](plans/2026-12-31-baota-deployment.md)、[前期制包验收](plans/2026-12-31-independent-deployment.md#第-1-步本地验收记录) | [宝塔与受限传输已验证](plans/2026-12-31-baota-deployment.md#c-个人站点验收)，当前仅维护页。自动发布关闭，候选验收与首发待确认 |
+| 以后纳入工作室时再评估 | [站点设计与例外](specs/2026-12-30-studio-deployment.md)、[原接入计划](plans/2026-12-30-studio-deployment.md)、[首批接入记录](reviews/2026-12-30-studio-ad.md) | 保留 A～D 成果，暂停 E～H。正式纳入后再核接入、授权与迁移条件 |
 | V1.0 本地候选与上线准备 | [执行计划](plans/2026-12-30-v1-release.md)、[交付与回退](reviews/2026-12-30-v1-release.md)、[真机清单](reviews/2026-12-30-v1-local.md) | 区分本地包和正式包，按摘要核对产物、站点配置、升级与回退，跟进真实环境 |
 | 发布前复验与接手 | [专项计划](plans/2026-12-29-release-acceptance.md)、[逐轮记录](reviews/2026-12-29-release-acceptance.md)、[重跑方法](reviews/release-tests/README.md) | 核对自由实验限制、三内核结果、首帧与导出证据及真实发布环境待验项 |
 | 核对案例讲解与实验查询 | [教学修正计划](plans/2026-12-16-teaching-correctness.md)、[复验及截图](reviews/2026-12-16-teaching-correctness.md) | 核对旧步骤编号、自动跟随、记录与路径的区别，防止教学和回放不一致 |

@@ -11,6 +11,7 @@
     "release:local": "node scripts/build-release.mjs --local",
     "release:build": "node scripts/build-release.mjs --production",
     "release:check": "node scripts/check-release.mjs",
+    "release:prepare": "node scripts/prepare-static.mjs",
     "test": "vitest",
     "examples:generate": "UPDATE_EXAMPLES=1 vitest run src/examples/__tests__/generate.test.ts",
     "typecheck": "vue-tsc --noEmit",

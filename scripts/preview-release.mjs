@@ -28,23 +28,32 @@ const documentPolicy = [
 ].join('; ')
 const workerPolicy = 'default-src \'none\'; script-src \'self\' \'wasm-unsafe-eval\'; connect-src \'self\'; worker-src \'none\''
 
+export function isExperimentWorker(name) {
+  return /^assets\/runner\.worker-[\w-]{8}\.js$/.test(name)
+}
+
+// 预览和托管共用文件策略。收录和条件请求由各自的服务层处理。
+export function assetHeaders(name) {
+  const type = mime[name.split('.').pop()]
+  assert.ok(/^(?:assets\/)?[\w.-]+$/.test(name) && typeof type === 'string', '文件名或格式无效')
+  return {
+    'Content-Type': type,
+    'Content-Security-Policy': isExperimentWorker(name) ? workerPolicy : documentPolicy,
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    'Cache-Control': name.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+  }
+}
+
 export function siteHandler(directory) {
   const { files } = JSON.parse(readFileSync(join(directory, 'release.json'), 'utf8'))
   const routes = new Map()
   for (const [name, hash] of Object.entries(files)) {
-    const type = mime[name.split('.').pop()]
-    assert.ok(/^(?:assets\/)?[\w.-]+$/.test(name) && typeof type === 'string', '文件名或格式无效')
+    const headers = assetHeaders(name)
     const data = readFileSync(join(directory, 'dist', name))
     assert.equal(createHash('sha256').update(data).digest('hex'), hash, `文件已改变，停止预览 ${name}`)
-    const headers = {
-      'Content-Type': type,
-      'Content-Security-Policy': name.startsWith('assets/runner.worker-') ? workerPolicy : documentPolicy,
-      'X-Content-Type-Options': 'nosniff',
-      'X-Robots-Tag': 'noindex, nofollow',
-      'Referrer-Policy': 'no-referrer',
-      'Cache-Control': name.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
-      'ETag': `"${hash}"`,
-    }
+    headers['X-Robots-Tag'] = 'noindex, nofollow'
+    headers.ETag = `"${hash}"`
     routes.set(`/${name}`, { data, headers })
   }
   assert.ok(routes.has('/index.html'), '缺少入口')
