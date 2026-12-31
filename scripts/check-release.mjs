@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import process from 'node:process'
+import { isExperimentWorker } from './preview-release.mjs'
 import { siteOrigin } from './site.ts'
 
 const images = new Map([
@@ -35,7 +36,7 @@ function checkHead(html, origin, icon) {
 }
 
 // 只接受当前 Vite 根路径输出。引用关系从实际文件重建，不盲信随包清单。
-export function inspect(root, origin) {
+function readSite(root, origin) {
   assert.ok(lstatSync(root).isDirectory(), 'dist 必须为真实目录')
   const files = new Map()
   // 优先定位混入的具体文件，再报告多余目录。
@@ -74,9 +75,13 @@ export function inspect(root, origin) {
     assert.ok(required.includes(name) || reachable.has(name), `未引用的文件 ${name}`)
     hashes[name] = createHash('sha256').update(files.get(name)).digest('hex')
   }
-  assert.ok([...reachable].some(name => name.startsWith('assets/runner.worker-')), '缺少 Worker')
+  assert.ok([...reachable].some(isExperimentWorker), '缺少 Worker')
   assert.ok([...reachable].some(name => name.endsWith('.wasm')), '缺少 WASM')
-  return hashes
+  return { files, hashes }
+}
+
+export function inspect(root, origin) {
+  return readSite(root, origin).hashes
 }
 
 export function verify(directory, origin) {
@@ -86,9 +91,11 @@ export function verify(directory, origin) {
   assert.equal(typeof manifest.dirty, 'boolean')
   if (origin)
     assert.equal(manifest.dirty, false, '正式包必须来自干净提交')
-  const files = inspect(join(directory, 'dist'), origin)
-  assert.deepEqual(files, manifest.files, 'SHA-256 文件校验未通过')
-  console.log(`校验通过 · ${origin ?? '本地验收'} · ${Object.keys(files).length} 个文件 · ${files['index.html'].slice(0, 12)}`)
+  const { files, hashes } = readSite(join(directory, 'dist'), origin)
+  assert.deepEqual(hashes, manifest.files, 'SHA-256 文件校验未通过')
+  console.log(`校验通过 · ${origin ?? '本地验收'} · ${files.size} 个文件 · ${hashes['index.html'].slice(0, 12)}`)
+  // 后续只写出这次验过的字节，避免校验后再次读盘拿到不同的文件。
+  return files
 }
 
 assert.equal(typeof import.meta.main, 'boolean', '当前 Node 不支持入口判断，请使用 Node.js 26 进行制包校验')

@@ -1,0 +1,63 @@
+# 放在本站 server 块内。宝塔根目录设为 /www/wwwroot/todo-prototype/current。
+# 用下列 location 替换默认首页、静态缓存和伪静态规则，保留证书验证专用 location。
+# 本层 add_header 会影响上级同类指令的继承，接入时核对本站 HTTPS 响应头。
+types {
+    text/html html;
+    text/css css;
+    text/javascript js;
+    application/wasm wasm;
+    image/png png;
+    text/plain txt;
+}
+charset utf-8;
+expires off;
+etag on;
+if_modified_since exact;
+open_file_cache off;
+
+set $proto_cache "no-store";
+set $proto_csp "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:";
+add_header Cache-Control $proto_cache always;
+add_header Content-Security-Policy $proto_csp always;
+add_header X-Content-Type-Options nosniff always;
+add_header Referrer-Policy no-referrer always;
+
+if ($request_method !~ "^(GET|HEAD)$") {
+    return 405;
+}
+
+location = / {
+    set $proto_cache no-cache;
+    try_files /index.html @proto_missing;
+}
+
+location ~ "^/(?:index\.html|(?:apple-touch-icon|favicon|og-proto)\.png|(?:third-party|worker-licenses|phosphor-license)\.txt)$" {
+    set $proto_cache no-cache;
+    try_files $uri @proto_missing;
+}
+
+# Worker 规则须先匹配，避免在 if 的隐式 location 中绕开 try_files。
+location ~ "^/assets/runner\.worker-[\w-]{8}\.js$" {
+    root /www/wwwroot/todo-prototype/shared;
+    set $proto_cache "public, max-age=31536000, immutable";
+    set $proto_csp "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'none'";
+    try_files $uri @proto_missing;
+}
+
+# 旧页面可能在切换后才首次加载实验模块，指纹资源独立于 current。
+location ~ "^/assets/[\w.-]+-[\w-]{8}\.(?:js|css|wasm)$" {
+    root /www/wwwroot/todo-prototype/shared;
+    set $proto_cache "public, max-age=31536000, immutable";
+    try_files $uri @proto_missing;
+}
+
+location @proto_missing {
+    set $proto_cache no-store;
+    set $proto_csp "default-src 'none'";
+    return 404;
+}
+
+# Hash 路由不会向服务器请求子路径。
+location / {
+    return 404;
+}

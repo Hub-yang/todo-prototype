@@ -1,6 +1,12 @@
 # 进度与待办
 
-2026-12-30 [首批接入记录](reviews/2026-12-30-studio-ad.md)对应[部署设计](specs/2026-12-30-studio-deployment.md)及[实施计划](plans/2026-12-30-studio-deployment.md)。已完成本地基线、统一检查适配和隔离演练。分支保护与首次合入以[实际 PR](https://github.com/Hub-yang/todo-prototype/pulls?q=is%3Apr+head%3Adev+base%3Amain)及其同版检查为准。当前工作流只检查。首发、托管、迁仓、真机和生产审批仍需另行落实。
+2026-12-31 [个人服务器接入](plans/2026-12-31-baota-deployment.md#c-个人站点验收)已核对宝塔配置、可信 HTTPS、专用部署权限和个人仓环境。`https://proto-js.huberyyang.site` 当前仅显示维护页。已用无业务样包完成受限传输、切换和回退，自动发布关闭。受保护合入结果按[个人仓 PR](https://github.com/Hub-yang/todo-prototype/pulls?q=is%3Apr+head%3Adev+base%3Amain)与下方分支检查核对。未发布应用。
+
+2026-12-31 [本地制包](plans/2026-12-31-baota-deployment.md#a-本机验收)与[隔离发布演练](plans/2026-12-31-baota-deployment.md#b-本机验收)通过。已修复[独立评审](plans/2026-12-31-baota-deployment.md#独立评审与复验)发现的共享资源恢复、策略校验及过期版本处理问题。638 项前端、70 项 Python 测试通过，已暂停 Cloudflare 路线。
+
+2026-12-31 [前期独立制包](plans/2026-12-31-independent-deployment.md)已完成。第 1 步本地验收通过，新增 `pnpm release:prepare`，已用示例地址演练本地制包、文件筛选、响应头生成和两版资源合并。目录别名问题已修正，642 项单测、35 项 Python 测试、类型和 Lint 通过。个人仓保留受保护 PR 与检查。未创建托管项目、上传或公开站点。原接入计划 E～H 暂停，正式纳入工作室后再讨论接入与迁移。
+
+2026-12-30 [首批接入记录](reviews/2026-12-30-studio-ad.md)对应[部署设计](specs/2026-12-30-studio-deployment.md)及[实施计划](plans/2026-12-30-studio-deployment.md)。已完成本地基线、统一检查适配和隔离演练。分支保护与首次合入以[实际 PR](https://github.com/Hub-yang/todo-prototype/pulls?q=is%3Apr+head%3Adev+base%3Amain)及其同版检查为准。当时的工作流只检查。首发、托管、迁仓、真机和生产审批仍需另行落实。
 
 2026-12-30 [V1.0 发布准备](plans/2026-12-30-v1-release.md)已完成本地部分。以 `6f04635` 和本轮工作区生成 `proto-v1.0-rc.2-local`，入口 `017e90631a76`，实际文件放在忽略目录 `releases/`，根目录旧 dist 未使用。修复全景重排和导出缺节点、同页深链返回错位、旧版 Node 可能跳过校验的问题。619 项单测、6 组基准和本地两版切换与回退通过。三轮验收后，末轮 Chrome、Firefox、WebKit 各 700 项通过，各长测 30 分钟、504 次操作，零缺项、零意外控制台记录。见[验收报告](reviews/2026-12-30-v1-release.md)、[真机清单](reviews/2026-12-30-v1-local.md)和[复跑方法](reviews/release-tests/README.md)。此包禁止收录，不直接公开。
 
@@ -51,10 +57,10 @@
 
 ## 当前待验
 
-本地制包阶段已确认收尾。`dev` 和 `main` 的推送检查见 [GitHub Actions](https://github.com/Hub-yang/todo-prototype/actions/workflows/deploy.yml)，按分支和提交号核对结果。推送仅触发校验，不生成正式候选或部署站点。
+按分支和提交号核对 `dev`、`main` 的 [GitHub Actions](https://github.com/Hub-yang/todo-prototype/actions/workflows/deploy.yml) 检查记录。默认推送只检查。手工准备、发布和回退见[个人站点操作约定](plans/2026-12-31-baota-deployment.md#个人站点操作约定)。
 
 - 系统 Safari、iOS 与 Android 真机、Windows 常驻滚动条、低端设备与读屏器。重点确认小尺寸控件、软键盘、手势、焦点、系统剪贴板及文件保存。
-- 域名和托管方式确定后，用确认的 HTTPS 地址和干净提交生成正式候选，重跑验收，在受控预发布核对可信证书、访问限制、响应头、缓存、分享、Worker、WASM、版本切换与回退。正式发布另行授权。详见[V1 验收与待验](reviews/2026-12-30-v1-release.md)。
+- [个人服务器部署](plans/2026-12-31-baota-deployment.md)下一步为 D。经确认后使用已通过检查的 `main` 手工准备正式候选，验证受限预览和同版浏览器回归。沿用 [V1 验收条件](reviews/2026-12-30-v1-release.md#域名和托管确定后)，真机由用户验收，公开首发单独确认。
 
 ## 走查问题处理
 

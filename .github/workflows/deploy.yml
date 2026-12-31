@@ -1,8 +1,19 @@
-name: Studio checks (proto)
+name: Proto 检查与部署
 on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      operation:
+        description: 操作（限受保护的 main）
+        type: choice
+        default: check
+        options: [check, prepare, publish, rollback]
+        required: true
+      version:
+        description: 发布填准备好的版本号，回退填要撤下的在役版本号，其他留空
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -22,7 +33,6 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - run: python3 -B -m unittest discover -s .github/scripts -p 'test_*.py'
-      - run: python3 -B -m unittest discover -s deploy/tests -p 'test_*.py'
       - id: policy
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -66,14 +76,31 @@ jobs:
         run: |
           pnpm release:local "$RUNNER_TEMP/preview"
           pnpm release:check "$RUNNER_TEMP/preview"
+      - name: 验证实际静态响应与发布入口
+        run: |
+          if ! command -v nginx >/dev/null; then
+            # 只解包到临时前缀，不注册系统服务。
+            (
+              cd "$RUNNER_TEMP"
+              sudo apt-get update -qq
+              apt-get download nginx
+              dpkg-deb -x nginx_*.deb nginx-bin
+            )
+            export PATH="$RUNNER_TEMP/nginx-bin/usr/sbin:$PATH"
+          fi
+          export PROTO_TEST_PUBLIC="$RUNNER_TEMP/preview/dist"
+          python3 -B -m unittest discover -s deploy/tests -p 'test_*.py'
 
   studio-verify:
     if: always()
     needs: [classify, verify]
     runs-on: ubuntu-24.04
     timeout-minutes: 3
+    outputs:
+      operation: ${{ steps.gate.outputs.operation }}
     steps:
       - name: Validate required checks
+        id: gate
         shell: bash
         env:
           CLASSIFY: ${{ needs.classify.result }}
@@ -86,6 +113,10 @@ jobs:
           REF: ${{ github.ref }}
           ATTEMPT: ${{ github.run_attempt }}
           FORCED: ${{ toJSON(github.event.forced) }}
+          PROTECTED: ${{ github.ref_protected }}
+          AUTO: ${{ vars.PROTO_AUTO_DEPLOY }}
+          REQUEST: ${{ inputs.operation }}
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           [[ "$CLASSIFY" == success && "$VERIFY" == success ]] || exit 1
@@ -103,9 +134,128 @@ jobs:
               fi ;;
             *) exit 1 ;;
           esac
+          operation=check
+          result=checks-only
+          eligible=false
+          if [[ "$GITHUB_REPOSITORY" == Hub-yang/todo-prototype && "$PROTECTED" == true &&
+                "$REF" == refs/heads/main && "$ATTEMPT" == 1 ]]; then
+            eligible=true
+          fi
           if [[ "$valid_range" == true && "$KIND" == app && "$EVENT" == push && "$REF" == refs/heads/main &&
                 "$ATTEMPT" == 1 && "$FORCED" == false ]]; then
-            echo candidate
-          else
-            echo checks-only
+            result=candidate
+            if [[ "$eligible" == true && "$AUTO" == true ]]; then
+              operation=auto
+            fi
           fi
+          if [[ "$eligible" == true && "$EVENT" == workflow_dispatch ]]; then
+            case "$REQUEST" in
+              check|"") ;;
+              prepare) [[ -z "$VERSION" ]] || exit 1; operation=prepare ;;
+              publish|rollback)
+                [[ "$VERSION" =~ ^[0-9a-f]{40}-[1-9][0-9]{0,19}-[0-9a-f]{64}$ ]] || exit 1
+                [[ "$REQUEST" == rollback || "$VERSION" == "$HEAD_SHA"-* ]] || exit 1
+                operation=$REQUEST ;;
+              *) exit 1 ;;
+            esac
+          fi
+          echo "$result"
+          echo "operation=$operation" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: studio-verify
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && github.ref_protected &&
+      github.run_attempt == '1' && needs.studio-verify.result == 'success' &&
+      (needs.studio-verify.outputs.operation == 'prepare' || needs.studio-verify.outputs.operation == 'auto')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.seal.outputs.version }}
+      digest: ${{ steps.seal.outputs.digest }}
+      artifact: ${{ steps.artifact.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 11.15.1
+          run_install: false
+          cache: false
+      - run: pnpm install --frozen-lockfile
+      - name: 仅准备本次提交的正式文件
+        env:
+          VITE_SITE_ORIGIN: ${{ vars.PROTO_SITE_ORIGIN }}
+        run: |
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          pnpm release:build "$RUNNER_TEMP/candidate"
+          pnpm release:check "$RUNNER_TEMP/candidate"
+          mkdir "$RUNNER_TEMP/bundle"
+          pnpm release:prepare "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/bundle/public"
+          cp "$RUNNER_TEMP/candidate/release.json" "$RUNNER_TEMP/bundle/"
+      - id: seal
+        name: 只把加密包交给发布作业
+        env:
+          PACK_CERT: ${{ vars.PROTO_PACK_CERT }}
+        run: |
+          cd "$RUNNER_TEMP"
+          printf '%s\n' "$PACK_CERT" > pack.crt
+          tar --format=ustar -cf proto.tar -C bundle release.json public
+          openssl cms -encrypt -binary -aes-256-cbc -in proto.tar -outform DER -out proto.cms pack.crt
+          echo "version=$GITHUB_SHA-$GITHUB_RUN_ID-$(sha256sum bundle/release.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum proto.tar | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - id: artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: proto-${{ github.run_id }}
+          path: ${{ runner.temp }}/proto.cms
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  deploy:
+    needs: [studio-verify, package]
+    # 发布与回退沿用服务器上的同一版本，只有这两种操作允许跳过制包。
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && github.ref_protected &&
+      github.run_attempt == '1' && needs.studio-verify.result == 'success' &&
+      ((needs.package.result == 'success' &&
+        (needs.studio-verify.outputs.operation == 'prepare' || needs.studio-verify.outputs.operation == 'auto')) ||
+       (needs.package.result == 'skipped' &&
+        (needs.studio-verify.outputs.operation == 'publish' || needs.studio-verify.outputs.operation == 'rollback')))
+    environment: proto-production
+    concurrency:
+      group: proto-production
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.package.result == 'success'
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact }}
+          path: ${{ runner.temp }}/handoff
+          merge-multiple: true
+          digest-mismatch: error
+      - name: 核对主分支并调用本站受限入口
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPERATION: ${{ needs.studio-verify.outputs.operation }}
+          VERSION: ${{ needs.package.outputs.version || inputs.version }}
+          DIGEST: ${{ needs.package.outputs.digest }}
+          PROTO_PACK_KEY: ${{ secrets.PROTO_PACK_KEY }}
+          PROTO_SSH_HOST: ${{ secrets.PROTO_SSH_HOST }}
+          PROTO_SSH_PORT: ${{ secrets.PROTO_SSH_PORT }}
+          PROTO_SSH_USER: ${{ secrets.PROTO_SSH_USER }}
+          PROTO_SSH_KEY: ${{ secrets.PROTO_SSH_KEY }}
+          PROTO_KNOWN_HOSTS: ${{ secrets.PROTO_KNOWN_HOSTS }}
+        run: bash scripts/publish.sh
