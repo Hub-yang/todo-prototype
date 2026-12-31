@@ -222,6 +222,10 @@ def switch(root, expected, target, check_restored):
                     check_restored()
                 except Exception as error:
                     raise RuntimeError("回退后原站点校验仍失败，请核对本站文件与响应") from error
+                finally:
+                    # 即使探测失败，刚撤下的版本也可能已被浏览器打开。
+                    if target != "maintenance":
+                        os.utime(root / "releases" / target, None)
             raise
 
 
@@ -231,13 +235,34 @@ def serving_files(root, version, origin):
     return verify(directory(root / "releases" / version), version, origin)
 
 
+def link_assets(root, version, files, origin):
+    active = current(root)
+    active_files = None
+    for name in files.keys() - FIXED:
+        shared = root / "shared" / name
+        local = root / "releases" / version / "public" / name
+        if not shared_exists(root, name, files[name]):
+            # 先用在役文件补链，避免切换前中断后，回收候选时带走仍在使用的资源。
+            source = root / "releases" / active / "public" / name
+            if active == "maintenance" or active == version or not os.path.lexists(source):
+                os.link(local, shared)
+                continue
+            if active_files is None:
+                active_files = serving_files(root, active, origin)
+            require(active_files.get(name) == files[name], "在役资源冲突")
+            os.link(source, shared)
+        if not local.samefile(shared):
+            # 同摘要不代表同一文件。版本目录与共享目录必须保留同一个硬链接引用。
+            with tempfile.TemporaryDirectory(dir=root) as tmp:
+                link = Path(tmp) / "shared"
+                os.link(shared, link)
+                link.replace(local)
+
+
 def activate(root, active, target, origin, probe, rollback):
     def check_restored():
-        # 两版可能引用同一份 WASM。补回旧清单内确实缺失的链接，绝不覆盖同名文件。
         restored = serving_files(root, active, origin)
-        for name in restored.keys() - FIXED:
-            if not shared_exists(root, name, restored[name]):
-                os.link(root / "releases" / active / "public" / name, root / "shared" / name)
+        link_assets(root, active, restored, origin)
         probe(origin, restored)
 
     files = serving_files(root, target, origin)
@@ -250,16 +275,7 @@ def activate(root, active, target, origin, probe, rollback):
                     and {p.name for p in folder.iterdir()} == {"base", "release.json", "public"},
                     "准备时的在役版本已变化或候选已使用")
             (folder / "started").touch(exist_ok=False)
-        for name in files.keys() - FIXED:
-            shared, local = root / "shared" / name, folder / "public" / name
-            if not shared_exists(root, name, files[name]):
-                os.link(local, shared)
-            elif not local.samefile(shared):
-                # 版本目录与共享目录都保留引用，回收时不依赖文件名猜测所有权。
-                with tempfile.TemporaryDirectory(dir=root) as tmp:
-                    link = Path(tmp) / "shared"
-                    os.link(shared, link)
-                    link.replace(local)
+        link_assets(root, target, files, origin)
     with switch(root, active, target, check_restored):
         probe(origin, files)
         if not rollback:

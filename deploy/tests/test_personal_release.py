@@ -129,6 +129,82 @@ class Site(unittest.TestCase):
         self.assertEqual(seen, [b, a])
         self.assertEqual(shared.read_bytes(), b"common")
 
+    def test_recovered_wasm_survives_cleanup_of_failed_candidate(self):
+        a = self.install("a")
+        b = self.prepare("b")
+        shared = self.root / "shared" / SHARED
+        shared.unlink()
+        self.probe.side_effect = [RuntimeError("bad index"), None]
+        with self.assertRaisesRegex(RuntimeError, "bad index"):
+            self.call(f"publish {b} {a}")
+        self.assertEqual(self.call("status"), a)
+        self.assertEqual(shared.read_bytes(), b"common")
+
+        failed = self.root / "releases" / b
+        old = time.time() - 2 * site.GRACE
+        os.utime(failed, (old, old))
+        self.prepare("c")
+        self.assertFalse(failed.exists())
+        self.assertTrue(shared.is_file())
+        self.assertTrue(shared.samefile(self.root / "current" / SHARED))
+
+    def test_interrupted_switch_never_lends_the_only_shared_link_to_a_candidate(self):
+        a = self.install("a")
+        b = self.prepare("b")
+        shared = self.root / "shared" / SHARED
+        shared.unlink()
+        with patch.object(site, "switch", side_effect=OSError("no space")):
+            with self.assertRaisesRegex(OSError, "no space"):
+                self.call(f"publish {b} {a}")
+        self.assertEqual(self.call("status"), a)
+        self.assertTrue(shared.samefile(self.root / "current" / SHARED))
+
+    def test_rebuilt_link_requires_membership_in_active_release(self):
+        a = self.install("a")
+        b = self.prepare("b")
+        extra = "assets/runner.worker-bbbbbbbb.js"
+        (self.root / "current" / extra).write_bytes(b"worker")
+        with self.assertRaises(ValueError):
+            self.call(f"publish {b} {a}")
+        self.assertEqual(self.call("status"), a)
+        self.assertFalse((self.root / "shared" / extra).exists())
+
+    def test_retirement_error_does_not_skip_restored_site_check(self):
+        a = self.install("a")
+        b = self.prepare("b")
+        checked = []
+
+        def probe(*args):
+            checked.append(site.current(self.root))
+            if checked[-1] == b:
+                cannot_stamp = patch.object(site.os, "utime", side_effect=OSError("no space"))
+                cannot_stamp.start()
+                self.addCleanup(cannot_stamp.stop)
+                raise RuntimeError("offline")
+
+        self.probe.side_effect = probe
+        with self.assertRaises((RuntimeError, OSError)):
+            self.call(f"publish {b} {a}")
+        self.assertEqual(checked, [b, a])
+        self.assertEqual(self.call("status"), a)
+
+    def test_failed_rollback_renews_grace_for_briefly_visible_version(self):
+        a = self.install("a")
+        b = self.install("b")
+        retired = self.root / "releases" / a
+        old = time.time() - 2 * site.GRACE
+        os.utime(retired, (old, old))
+        self.probe.side_effect = [RuntimeError("offline"), None]
+        with self.assertRaisesRegex(RuntimeError, "offline"):
+            self.call("rollback " + b)
+        self.assertEqual(self.call("status"), b)
+
+        self.probe.side_effect = None
+        self.install("c")
+        self.prepare("d")
+        self.assertTrue((self.root / "shared/assets/runner.worker-aaaaaaaa.js").is_file())
+        self.assertTrue(retired.is_dir())
+
     def test_unrecoverable_conflict_is_reported_without_overwrite(self):
         a = self.install("a")
         b = self.prepare("b")

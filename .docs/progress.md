@@ -1,6 +1,6 @@
 # 进度与待办
 
-2026-12-31 [个人服务器接入](plans/2026-12-31-baota-deployment.md#c-个人站点验收)已核对宝塔配置、可信 HTTPS、专用部署权限和个人仓环境。`https://proto-js.huberyyang.site` 当前仅显示维护页。已用无业务样包完成受限传输、切换和回退，自动发布关闭。受保护合入结果按[个人仓 PR](https://github.com/Hub-yang/todo-prototype/pulls?q=is%3Apr+head%3Adev+base%3Amain)与下方分支检查核对。未发布应用。
+2026-12-31 [个人服务器接入](plans/2026-12-31-baota-deployment.md#c-个人站点验收)已核对宝塔配置、可信 HTTPS、专用部署权限和个人仓环境。`https://proto-js.huberyyang.site` 当前仅显示维护页。已用无业务样包完成受限传输、切换和回退，自动发布关闭。[同版复核](plans/2026-12-31-baota-deployment.md#c4-同版复核)补齐共享文件恢复和短暂退役的清理保护，638 项前端、75 项 Python 测试通过。受保护合入结果按[个人仓 PR](https://github.com/Hub-yang/todo-prototype/pulls?q=is%3Apr+head%3Adev+base%3Amain)与下方分支检查核对。未发布应用。
 
 2026-12-31 [本地制包](plans/2026-12-31-baota-deployment.md#a-本机验收)与[隔离发布演练](plans/2026-12-31-baota-deployment.md#b-本机验收)通过。已修复[独立评审](plans/2026-12-31-baota-deployment.md#独立评审与复验)发现的共享资源恢复、策略校验及过期版本处理问题。638 项前端、70 项 Python 测试通过，已暂停 Cloudflare 路线。
 
